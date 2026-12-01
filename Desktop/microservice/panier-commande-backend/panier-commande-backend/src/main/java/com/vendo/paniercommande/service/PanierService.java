@@ -1,0 +1,115 @@
+package com.vendo.paniercommande.service;
+
+import com.vendo.paniercommande.client.ProduitClient;
+import com.vendo.paniercommande.client.ProduitDTO;
+import com.vendo.paniercommande.dto.AjoutPanierRequest;
+import com.vendo.paniercommande.dto.LignePanierDTO;
+import com.vendo.paniercommande.dto.PanierDTO;
+import com.vendo.paniercommande.entity.LignePanier;
+import com.vendo.paniercommande.entity.Panier;
+import com.vendo.paniercommande.exception.BusinessException;
+import com.vendo.paniercommande.exception.ResourceNotFoundException;
+import com.vendo.paniercommande.repository.PanierRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+
+@Service
+@RequiredArgsConstructor
+public class PanierService {
+
+    private final PanierRepository panierRepository;
+    private final ProduitClient produitClient;
+
+    @Transactional
+    public PanierDTO getPanier(Long userId) {
+        return toDTO(getOrCreate(userId));
+    }
+
+    @Transactional
+    public PanierDTO ajouterProduit(Long userId, AjoutPanierRequest req) {
+        Panier panier = getOrCreate(userId);
+
+        ProduitDTO produit;
+        try {
+            produit = produitClient.getProduit(req.getProduitId());
+        } catch (Exception e) {
+            throw new ResourceNotFoundException("Produit introuvable : " + req.getProduitId());
+        }
+
+        LignePanier ligne = panier.getLignes().stream()
+                .filter(l -> l.getProduitId().equals(req.getProduitId()))
+                .findFirst().orElse(null);
+
+        int nouvelleQuantite = req.getQuantite() + (ligne != null ? ligne.getQuantite() : 0);
+        if (produit.stock() != null && nouvelleQuantite > produit.stock()) {
+            throw new BusinessException("Stock insuffisant (disponible : " + produit.stock() + ")");
+        }
+
+        if (ligne == null) {
+            ligne = new LignePanier();
+            ligne.setProduitId(produit.id());
+            ligne.setNomProduit(produit.nom());
+            ligne.setPrixUnitaire(produit.prix());
+            ligne.setQuantite(req.getQuantite());
+            panier.addLigne(ligne);
+        } else {
+            ligne.setQuantite(nouvelleQuantite);
+            ligne.setPrixUnitaire(produit.prix());
+        }
+
+        return save(panier);
+    }
+
+    @Transactional
+    public PanierDTO modifierQuantite(Long userId, Long ligneId, int quantite) {
+        Panier panier = getOrCreate(userId);
+        LignePanier ligne = trouverLigne(panier, ligneId);
+        ligne.setQuantite(quantite);
+        return save(panier);
+    }
+
+    @Transactional
+    public PanierDTO supprimerLigne(Long userId, Long ligneId) {
+        Panier panier = getOrCreate(userId);
+        LignePanier ligne = trouverLigne(panier, ligneId);
+        panier.getLignes().remove(ligne);
+        return save(panier);
+    }
+
+    @Transactional
+    public void viderPanier(Long userId) {
+        Panier panier = getOrCreate(userId);
+        panier.getLignes().clear();
+        save(panier);
+    }
+
+    // ----- utilitaires -----
+    private Panier getOrCreate(Long userId) {
+        return panierRepository.findByUserId(userId)
+                .orElseGet(() -> panierRepository.save(new Panier(userId)));
+    }
+
+    private LignePanier trouverLigne(Panier panier, Long ligneId) {
+        return panier.getLignes().stream()
+                .filter(l -> l.getId().equals(ligneId))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Ligne de panier introuvable : " + ligneId));
+    }
+
+    private PanierDTO save(Panier panier) {
+        panier.setDateMiseAJour(LocalDateTime.now());
+        return toDTO(panierRepository.save(panier));
+    }
+
+    private PanierDTO toDTO(Panier p) {
+        var lignes = p.getLignes().stream()
+                .map(l -> new LignePanierDTO(l.getId(), l.getProduitId(), l.getNomProduit(),
+                        l.getPrixUnitaire(), l.getQuantite(), l.getSousTotal()))
+                .toList();
+        int nb = p.getLignes().stream().mapToInt(LignePanier::getQuantite).sum();
+        return new PanierDTO(p.getId(), p.getUserId(), lignes, p.calculerTotal(), nb);
+    }
+}
