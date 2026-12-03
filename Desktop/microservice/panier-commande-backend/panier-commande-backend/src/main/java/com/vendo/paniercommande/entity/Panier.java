@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,13 +14,16 @@ import java.util.List;
 @Getter @Setter @NoArgsConstructor
 public class Panier {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, unique = true)
     private Long userId;
 
-    private LocalDateTime dateMiseAJour = LocalDateTime.now();
+    private String codeCoupon;
+
+    private LocalDateTime dateMaj = LocalDateTime.now();
 
     @OneToMany(mappedBy = "panier", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LignePanier> lignes = new ArrayList<>();
@@ -35,9 +37,9 @@ public class Panier {
         lignes.add(ligne);
     }
 
-    public BigDecimal calculerTotal() {
+    public double calculerTotal() {
         return lignes.stream()
-                .map(LignePanier::getSousTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .mapToDouble(LignePanier::getSousTotal)
+                .sum();
     }
 }

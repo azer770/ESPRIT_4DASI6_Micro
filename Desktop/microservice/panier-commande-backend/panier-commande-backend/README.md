@@ -26,9 +26,10 @@ Le service ecoute sur http://localhost:8082
 | GET | /api/panier/{userId} | Voir le panier |
 | POST | /api/panier/{userId}/lignes | Ajouter {produitId, quantite} |
 | PUT | /api/panier/{userId}/lignes/{ligneId} | Modifier la quantite {quantite} |
+| PATCH | /api/panier/{userId}/coupon | Appliquer ou retirer un coupon {codeCoupon} |
 | DELETE | /api/panier/{userId}/lignes/{ligneId} | Supprimer une ligne |
 | DELETE | /api/panier/{userId} | Vider le panier |
-| POST | /api/commandes/user/{userId} | Passer la commande {adresseLivraison, modePaiement} |
+| POST | /api/commandes/user/{userId} | Passer la commande {adresse: {rue, ville, codePostal, telephone}, remise} |
 | GET | /api/commandes/user/{userId} | Historique des commandes |
 | GET | /api/commandes | Toutes les commandes (admin) |
 | GET | /api/commandes/{id} | Detail d'une commande |
@@ -38,6 +39,7 @@ Le service ecoute sur http://localhost:8082
 ## Test rapide
 ```bash
 curl -X POST http://localhost:8082/api/panier/1/lignes -H "Content-Type: application/json" -d '{"produitId":1,"quantite":2}'
+curl -X PATCH http://localhost:8082/api/panier/1/coupon -H "Content-Type: application/json" -d '{"codeCoupon":"PROMO10"}'
 curl http://localhost:8082/api/panier/1
-curl -X POST http://localhost:8082/api/commandes/user/1 -H "Content-Type: application/json" -d '{"adresseLivraison":"12 rue de la Liberte, Tunis","modePaiement":"PAIEMENT_A_LA_LIVRAISON"}'
+curl -X POST http://localhost:8082/api/commandes/user/1 -H "Content-Type: application/json" -d '{"adresse":{"rue":"12 rue de la Liberte","ville":"Tunis","codePostal":"1000","telephone":"20123456"},"remise":5.0}'
 ```

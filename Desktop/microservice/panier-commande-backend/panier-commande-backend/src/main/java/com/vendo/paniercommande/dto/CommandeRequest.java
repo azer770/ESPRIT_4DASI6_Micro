@@ -1,6 +1,8 @@
 package com.vendo.paniercommande.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,9 +12,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CommandeRequest {
 
-    @NotBlank
-    private String adresseLivraison;
+    @Valid
+    @NotNull
+    private AdresseDTO adresse;
 
-    @NotBlank
-    private String modePaiement;
+    @Min(0)
+    private Double remise;
 }

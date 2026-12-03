@@ -48,16 +48,17 @@ public class PanierService {
             throw new BusinessException("Stock insuffisant (disponible : " + produit.stock() + ")");
         }
 
+        double prixUnitaire = produit.prix() != null ? produit.prix().doubleValue() : 0.0;
+
         if (ligne == null) {
             ligne = new LignePanier();
             ligne.setProduitId(produit.id());
-            ligne.setNomProduit(produit.nom());
-            ligne.setPrixUnitaire(produit.prix());
+            ligne.setPrixUnitaire(prixUnitaire);
             ligne.setQuantite(req.getQuantite());
             panier.addLigne(ligne);
         } else {
             ligne.setQuantite(nouvelleQuantite);
-            ligne.setPrixUnitaire(produit.prix());
+            ligne.setPrixUnitaire(prixUnitaire);
         }
 
         return save(panier);
@@ -68,6 +69,13 @@ public class PanierService {
         Panier panier = getOrCreate(userId);
         LignePanier ligne = trouverLigne(panier, ligneId);
         ligne.setQuantite(quantite);
+        return save(panier);
+    }
+
+    @Transactional
+    public PanierDTO appliquerCoupon(Long userId, String codeCoupon) {
+        Panier panier = getOrCreate(userId);
+        panier.setCodeCoupon(codeCoupon != null && !codeCoupon.isBlank() ? codeCoupon.trim() : null);
         return save(panier);
     }
 
@@ -83,6 +91,7 @@ public class PanierService {
     public void viderPanier(Long userId) {
         Panier panier = getOrCreate(userId);
         panier.getLignes().clear();
+        panier.setCodeCoupon(null);
         save(panier);
     }
 
@@ -100,16 +109,17 @@ public class PanierService {
     }
 
     private PanierDTO save(Panier panier) {
-        panier.setDateMiseAJour(LocalDateTime.now());
+        panier.setDateMaj(LocalDateTime.now());
         return toDTO(panierRepository.save(panier));
     }
 
     private PanierDTO toDTO(Panier p) {
         var lignes = p.getLignes().stream()
-                .map(l -> new LignePanierDTO(l.getId(), l.getProduitId(), l.getNomProduit(),
-                        l.getPrixUnitaire(), l.getQuantite(), l.getSousTotal()))
+                .map(l -> new LignePanierDTO(l.getId(), l.getProduitId(),
+                        l.getQuantite(), l.getPrixUnitaire(), l.getSousTotal()))
                 .toList();
         int nb = p.getLignes().stream().mapToInt(LignePanier::getQuantite).sum();
-        return new PanierDTO(p.getId(), p.getUserId(), lignes, p.calculerTotal(), nb);
+        return new PanierDTO(p.getId(), p.getUserId(), p.getCodeCoupon(), p.getDateMaj(),
+                lignes, p.calculerTotal(), nb);
     }
 }

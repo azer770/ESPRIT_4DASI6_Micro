@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,37 +14,39 @@ import java.util.List;
 @Getter @Setter @NoArgsConstructor
 public class Commande {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(nullable = false, unique = true)
-    private String numero;
 
     @Column(nullable = false)
     private Long userId;
 
-    private LocalDateTime dateCommande = LocalDateTime.now();
+    private double montantTotal;
+
+    private double remise;
 
     @Enumerated(EnumType.STRING)
-    private StatutCommande statut = StatutCommande.EN_ATTENTE;
+    @Column(nullable = false)
+    private StatutCommande statut = StatutCommande.CREEE;
 
-    private String adresseLivraison;
-    private String modePaiement;
-
-    @Column(precision = 12, scale = 2)
-    private BigDecimal montantTotal = BigDecimal.ZERO;
+    private LocalDateTime dateCommande = LocalDateTime.now();
 
     @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LigneCommande> lignes = new ArrayList<>();
+
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "adresse_id", referencedColumnName = "id")
+    private Adresse adresse;
 
     public void addLigne(LigneCommande ligne) {
         ligne.setCommande(this);
         lignes.add(ligne);
     }
 
-    public BigDecimal calculerTotal() {
-        return lignes.stream()
-                .map(LigneCommande::getSousTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    public double calculerTotal() {
+        double sousTotal = lignes.stream()
+                .mapToDouble(LigneCommande::getSousTotal)
+                .sum();
+        return Math.max(0.0, sousTotal - remise);
     }
 }

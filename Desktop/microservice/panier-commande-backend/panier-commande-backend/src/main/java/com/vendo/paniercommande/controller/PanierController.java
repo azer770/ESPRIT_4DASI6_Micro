@@ -1,6 +1,7 @@
 package com.vendo.paniercommande.controller;
 
 import com.vendo.paniercommande.dto.AjoutPanierRequest;
+import com.vendo.paniercommande.dto.CouponRequest;
 import com.vendo.paniercommande.dto.ModifQuantiteRequest;
 import com.vendo.paniercommande.dto.PanierDTO;
 import com.vendo.paniercommande.service.PanierService;
@@ -31,6 +32,12 @@ public class PanierController {
     public PanierDTO modifierQuantite(@PathVariable Long userId, @PathVariable Long ligneId,
                                       @Valid @RequestBody ModifQuantiteRequest req) {
         return panierService.modifierQuantite(userId, ligneId, req.getQuantite());
+    }
+
+    @PatchMapping("/coupon")
+    public PanierDTO appliquerCoupon(@PathVariable Long userId, @RequestBody(required = false) CouponRequest req) {
+        String code = req != null ? req.getCodeCoupon() : null;
+        return panierService.appliquerCoupon(userId, code);
     }
 
     @DeleteMapping("/lignes/{ligneId}")

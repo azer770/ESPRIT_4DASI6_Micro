@@ -5,29 +5,29 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
-
 @Entity
 @Table(name = "lignes_commande")
 @Getter @Setter @NoArgsConstructor
 public class LigneCommande {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private Long produitId;
-    private String nomProduit;
 
-    @Column(precision = 10, scale = 2)
-    private BigDecimal prixUnitaire;
-
+    @Column(nullable = false)
     private int quantite;
+
+    @Column(nullable = false)
+    private double prixUnitaire;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "commande_id")
     private Commande commande;
 
-    public BigDecimal getSousTotal() {
-        return prixUnitaire.multiply(BigDecimal.valueOf(quantite));
+    public double getSousTotal() {
+        return prixUnitaire * quantite;
     }
 }

@@ -1,11 +1,12 @@
 package com.vendo.paniercommande.dto;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -13,7 +14,9 @@ import lombok.NoArgsConstructor;
 public class PanierDTO {
     private Long id;
     private Long userId;
+    private String codeCoupon;
+    private LocalDateTime dateMaj;
     private List<LignePanierDTO> lignes = new ArrayList<>();
-    private BigDecimal total;
+    private double total;
     private int nombreArticles;
 }

@@ -1,9 +1,11 @@
 package com.vendo.paniercommande.service;
 
+import com.vendo.paniercommande.dto.AdresseDTO;
 import com.vendo.paniercommande.dto.CommandeDTO;
 import com.vendo.paniercommande.dto.CommandeRequest;
-import com.vendo.paniercommande.dto.UpdateCommandeRequest;
 import com.vendo.paniercommande.dto.LigneCommandeDTO;
+import com.vendo.paniercommande.dto.UpdateCommandeRequest;
+import com.vendo.paniercommande.entity.Adresse;
 import com.vendo.paniercommande.entity.Commande;
 import com.vendo.paniercommande.entity.LigneCommande;
 import com.vendo.paniercommande.entity.LignePanier;
@@ -17,8 +19,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -38,17 +40,15 @@ public class CommandeService {
         }
 
         Commande commande = new Commande();
-        commande.setNumero("CMD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         commande.setUserId(userId);
-        commande.setAdresseLivraison(req.getAdresseLivraison());
-        commande.setModePaiement(req.getModePaiement());
+        commande.setAdresse(toAdresseEntity(req.getAdresse()));
+        commande.setRemise(req.getRemise() != null ? Math.max(0.0, req.getRemise()) : 0.0);
 
         for (LignePanier lp : panier.getLignes()) {
             LigneCommande lc = new LigneCommande();
             lc.setProduitId(lp.getProduitId());
-            lc.setNomProduit(lp.getNomProduit());
-            lc.setPrixUnitaire(lp.getPrixUnitaire());
             lc.setQuantite(lp.getQuantite());
+            lc.setPrixUnitaire(lp.getPrixUnitaire());
             commande.addLigne(lc);
         }
         commande.setMontantTotal(commande.calculerTotal());
@@ -56,6 +56,8 @@ public class CommandeService {
         Commande saved = commandeRepository.save(commande);
 
         panier.getLignes().clear();
+        panier.setCodeCoupon(null);
+        panier.setDateMaj(LocalDateTime.now());
         panierRepository.save(panier);
 
         return toDTO(saved);
@@ -89,20 +91,20 @@ public class CommandeService {
 
     @Transactional
     public List<CommandeDTO> validerToutes() {
-        List<Commande> enAttente = commandeRepository.findAll().stream()
-                .filter(c -> c.getStatut() == StatutCommande.EN_ATTENTE)
+        List<Commande> creees = commandeRepository.findAll().stream()
+                .filter(c -> c.getStatut() == StatutCommande.CREEE)
                 .toList();
-        for (Commande c : enAttente) {
-            c.setStatut(StatutCommande.CONFIRMEE);
+        for (Commande c : creees) {
+            c.setStatut(StatutCommande.PAYEE);
         }
-        commandeRepository.saveAll(enAttente);
+        commandeRepository.saveAll(creees);
         return toutesLesCommandes();
     }
 
     @Transactional
     public CommandeDTO annuler(Long id) {
         Commande c = trouver(id);
-        if (c.getStatut() != StatutCommande.EN_ATTENTE && c.getStatut() != StatutCommande.CONFIRMEE) {
+        if (c.getStatut() != StatutCommande.CREEE && c.getStatut() != StatutCommande.PAYEE) {
             throw new BusinessException("Cette commande ne peut plus etre annulee");
         }
         c.setStatut(StatutCommande.ANNULEE);
@@ -115,11 +117,17 @@ public class CommandeService {
         if (c.getStatut() == StatutCommande.LIVREE || c.getStatut() == StatutCommande.ANNULEE) {
             throw new BusinessException("Impossible de modifier une commande " + c.getStatut());
         }
-        if (req.getAdresseLivraison() != null && !req.getAdresseLivraison().isBlank()) {
-            c.setAdresseLivraison(req.getAdresseLivraison().trim());
+        if (req.getAdresse() != null) {
+            Adresse adresse = c.getAdresse() != null ? c.getAdresse() : new Adresse();
+            adresse.setRue(req.getAdresse().getRue().trim());
+            adresse.setVille(req.getAdresse().getVille().trim());
+            adresse.setCodePostal(req.getAdresse().getCodePostal().trim());
+            adresse.setTelephone(req.getAdresse().getTelephone().trim());
+            c.setAdresse(adresse);
         }
-        if (req.getModePaiement() != null && !req.getModePaiement().isBlank()) {
-            c.setModePaiement(req.getModePaiement().trim());
+        if (req.getRemise() != null) {
+            c.setRemise(Math.max(0.0, req.getRemise()));
+            c.setMontantTotal(c.calculerTotal());
         }
         if (req.getStatut() != null) {
             c.setStatut(req.getStatut());
@@ -138,13 +146,31 @@ public class CommandeService {
                 .orElseThrow(() -> new ResourceNotFoundException("Commande introuvable : " + id));
     }
 
+    private Adresse toAdresseEntity(AdresseDTO dto) {
+        if (dto == null) {
+            return null;
+        }
+        Adresse adresse = new Adresse();
+        adresse.setRue(dto.getRue().trim());
+        adresse.setVille(dto.getVille().trim());
+        adresse.setCodePostal(dto.getCodePostal().trim());
+        adresse.setTelephone(dto.getTelephone().trim());
+        return adresse;
+    }
+
+    private AdresseDTO toAdresseDTO(Adresse a) {
+        if (a == null) {
+            return null;
+        }
+        return new AdresseDTO(a.getId(), a.getRue(), a.getVille(), a.getCodePostal(), a.getTelephone());
+    }
+
     private CommandeDTO toDTO(Commande c) {
         var lignes = c.getLignes().stream()
-                .map(l -> new LigneCommandeDTO(l.getId(), l.getProduitId(), l.getNomProduit(),
-                        l.getPrixUnitaire(), l.getQuantite(), l.getSousTotal()))
+                .map(l -> new LigneCommandeDTO(l.getId(), l.getProduitId(),
+                        l.getQuantite(), l.getPrixUnitaire(), l.getSousTotal()))
                 .toList();
-        return new CommandeDTO(c.getId(), c.getNumero(), c.getUserId(), c.getDateCommande(),
-                c.getStatut(), c.getAdresseLivraison(), c.getModePaiement(),
-                c.getMontantTotal(), lignes);
+        return new CommandeDTO(c.getId(), c.getUserId(), c.getMontantTotal(), c.getRemise(),
+                c.getStatut(), c.getDateCommande(), toAdresseDTO(c.getAdresse()), lignes);
     }
 }
