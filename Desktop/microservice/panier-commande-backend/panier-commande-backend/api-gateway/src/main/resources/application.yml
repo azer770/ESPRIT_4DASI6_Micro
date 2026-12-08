@@ -14,6 +14,10 @@ spring:
           uri: lb://PANIER-COMMANDE-SERVICE
           predicates:
             - Path=/api/panier/**,/api/commandes/**
+        - id: livraison-service
+          uri: lb://LIVRAISON-SERVICE
+          predicates:
+            - Path=/api/paiements/**,/api/livraisons/**,/api/transporteurs/**
       globalcors:
         corsConfigurations:
           '[/**]':

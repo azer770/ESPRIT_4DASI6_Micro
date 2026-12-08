@@ -46,11 +46,6 @@ public class CommandeController {
         return commandeService.changerStatut(id, statut);
     }
 
-    @PatchMapping("/valider-toutes")
-    public List<CommandeDTO> validerToutes() {
-        return commandeService.validerToutes();
-    }
-
     @PatchMapping("/{id}/annuler")
     public CommandeDTO annuler(@PathVariable Long id) {
         return commandeService.annuler(id);

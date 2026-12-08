@@ -13,6 +13,7 @@ import com.vendo.paniercommande.entity.Panier;
 import com.vendo.paniercommande.entity.StatutCommande;
 import com.vendo.paniercommande.exception.BusinessException;
 import com.vendo.paniercommande.exception.ResourceNotFoundException;
+import com.vendo.paniercommande.messaging.CommandeEventPublisher;
 import com.vendo.paniercommande.repository.CommandeRepository;
 import com.vendo.paniercommande.repository.PanierRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ public class CommandeService {
 
     private final CommandeRepository commandeRepository;
     private final PanierRepository panierRepository;
+    private final CommandeEventPublisher eventPublisher;
 
     /** Transforme le panier de l'utilisateur en commande, puis vide le panier. */
     @Transactional
@@ -90,25 +92,16 @@ public class CommandeService {
     }
 
     @Transactional
-    public List<CommandeDTO> validerToutes() {
-        List<Commande> creees = commandeRepository.findAll().stream()
-                .filter(c -> c.getStatut() == StatutCommande.CREEE)
-                .toList();
-        for (Commande c : creees) {
-            c.setStatut(StatutCommande.PAYEE);
-        }
-        commandeRepository.saveAll(creees);
-        return toutesLesCommandes();
-    }
-
-    @Transactional
     public CommandeDTO annuler(Long id) {
         Commande c = trouver(id);
         if (c.getStatut() != StatutCommande.CREEE && c.getStatut() != StatutCommande.PAYEE) {
             throw new BusinessException("Cette commande ne peut plus etre annulee");
         }
         c.setStatut(StatutCommande.ANNULEE);
-        return toDTO(commandeRepository.save(c));
+        CommandeDTO result = toDTO(commandeRepository.save(c));
+        // Notifier le service livraison via RabbitMQ (asynchrone)
+        eventPublisher.orderCancelled(id);
+        return result;
     }
 
     @Transactional
