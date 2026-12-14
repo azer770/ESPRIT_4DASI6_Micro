@@ -1,0 +1,177 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.vendo:panier-commande-service >------------------
+[INFO] Building panier-commande-service 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.5:run (default-cli) > test-compile @ panier-commande-service >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ panier-commande-service ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ panier-commande-service ---
+[INFO] Recompiling the module because of added or removed source files.
+[INFO] Compiling 20 source files with javac [debug parameters release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ panier-commande-service ---
+[INFO] skip non existing resourceDirectory D:\4DAS\microservice\panier-commande-backend\panier-commande-backend\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ panier-commande-service ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] 
+[INFO] <<< spring-boot:3.3.5:run (default-cli) < test-compile @ panier-commande-service <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.5:run (default-cli) @ panier-commande-service ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-11-21T20:53:43.149+01:00  INFO 2740 --- [panier-commande-service] [           main] c.v.p.PanierCommandeApplication          : Starting PanierCommandeApplication using Java 21 with PID 2740 (D:\4DAS\microservice\panier-commande-backend\panier-commande-backend\target\classes started by Admin in D:\4DAS\microservice\panier-commande-backend\panier-commande-backend)
+2026-11-21T20:53:43.166+01:00  INFO 2740 --- [panier-commande-service] [           main] c.v.p.PanierCommandeApplication          : The following 1 profile is active: "standalone"
+2026-11-21T20:53:45.465+01:00  INFO 2740 --- [panier-commande-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-21T20:53:45.916+01:00  INFO 2740 --- [panier-commande-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 411 ms. Found 2 JPA repository interfaces.
+2026-11-21T20:53:46.519+01:00  INFO 2740 --- [panier-commande-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=8626b2a8-3d37-3a11-a126-20044f1c10c8
+2026-11-21T20:53:46.787+01:00  WARN 2740 --- [panier-commande-service] [           main] trationDelegate$BeanPostProcessorChecker : Bean 'org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig' of type [org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [lbRestClientPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.
+2026-11-21T20:53:46.790+01:00  WARN 2740 --- [panier-commande-service] [           main] trationDelegate$BeanPostProcessorChecker : Bean 'deferringLoadBalancerInterceptor' of type [org.springframework.cloud.client.loadbalancer.DeferringLoadBalancerInterceptor] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [lbRestClientPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+2026-11-21T20:53:47.259+01:00  INFO 2740 --- [panier-commande-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8082 (http)
+2026-11-21T20:53:47.290+01:00  INFO 2740 --- [panier-commande-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-21T20:53:47.290+01:00  INFO 2740 --- [panier-commande-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+2026-11-21T20:53:47.463+01:00  INFO 2740 --- [panier-commande-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-21T20:53:47.466+01:00  INFO 2740 --- [panier-commande-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 4196 ms
+2026-11-21T20:53:47.769+01:00  INFO 2740 --- [panier-commande-service] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-21T20:53:48.025+01:00  INFO 2740 --- [panier-commande-service] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-11-21T20:53:48.089+01:00  INFO 2740 --- [panier-commande-service] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-21T20:53:48.689+01:00  INFO 2740 --- [panier-commande-service] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-21T20:53:48.739+01:00  INFO 2740 --- [panier-commande-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-21T20:53:49.034+01:00  INFO 2740 --- [panier-commande-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@2a54c92e
+2026-11-21T20:53:49.036+01:00  INFO 2740 --- [panier-commande-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-21T20:53:49.118+01:00  WARN 2740 --- [panier-commande-service] [           main] org.hibernate.dialect.Dialect            : HHH000511: The 5.5.5 version for [org.hibernate.dialect.MySQLDialect] is no longer supported, hence certain features may not work properly. The minimum supported version is 8.0.0. Check the community dialects project for available legacy versions.
+2026-11-21T20:53:50.824+01:00  INFO 2740 --- [panier-commande-service] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-21T20:53:51.109+01:00  INFO 2740 --- [panier-commande-service] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-21T20:53:52.521+01:00  INFO 2740 --- [panier-commande-service] [           main] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestTemplate.
+2026-11-21T20:53:52.608+01:00  WARN 2740 --- [panier-commande-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-11-21T20:53:52.667+01:00  INFO 2740 --- [panier-commande-service] [           main] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
+2026-11-21T20:53:52.711+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
+2026-11-21T20:53:52.718+01:00  INFO 2740 --- [panier-commande-service] [           main] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T20:53:52.733+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-11-21T20:53:52.733+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-11-21T20:53:52.733+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-11-21T20:53:52.733+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-11-21T20:53:52.733+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-11-21T20:53:52.733+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-11-21T20:53:52.733+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-11-21T20:53:53.323+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-11-21T20:53:53.325+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 30
+2026-11-21T20:53:53.329+01:00  INFO 2740 --- [panier-commande-service] [           main] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
+2026-11-21T20:53:53.333+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1795290833331 with initial instances count: 0
+2026-11-21T20:53:53.338+01:00  INFO 2740 --- [panier-commande-service] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application PANIER-COMMANDE-SERVICE with eureka with status UP
+2026-11-21T20:53:53.340+01:00  INFO 2740 --- [panier-commande-service] [           main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1795290833340, current=UP, previous=STARTING]
+2026-11-21T20:53:53.343+01:00  INFO 2740 --- [panier-commande-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_PANIER-COMMANDE-SERVICE/DESKTOP-7GAD4C9:panier-commande-service:8082: registering service...
+2026-11-21T20:53:53.382+01:00  INFO 2740 --- [panier-commande-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8082 (http) with context path '/'
+2026-11-21T20:53:53.385+01:00  INFO 2740 --- [panier-commande-service] [           main] .s.c.n.e.s.EurekaAutoServiceRegistration : Updating port to 8082
+2026-11-21T20:53:53.414+01:00  INFO 2740 --- [panier-commande-service] [           main] c.v.p.PanierCommandeApplication          : Started PanierCommandeApplication in 11.485 seconds (process running for 12.652)
+2026-11-21T20:53:53.432+01:00  INFO 2740 --- [panier-commande-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_PANIER-COMMANDE-SERVICE/DESKTOP-7GAD4C9:panier-commande-service:8082 - registration status: 204
+2026-11-21T20:54:23.330+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-11-21T20:54:23.331+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-11-21T20:54:23.331+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-11-21T20:54:23.331+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-11-21T20:54:23.331+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-11-21T20:54:23.331+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-11-21T20:54:23.331+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-11-21T20:54:23.376+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-11-21T20:56:40.224+01:00  INFO 2740 --- [panier-commande-service] [nio-8082-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-21T20:56:40.224+01:00  INFO 2740 --- [panier-commande-service] [nio-8082-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-21T20:56:40.226+01:00  INFO 2740 --- [panier-commande-service] [nio-8082-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+2026-11-21T20:58:52.757+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+2026-11-21T21:03:52.774+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T21:08:52.782+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T21:13:52.782+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T21:18:52.790+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T21:23:52.804+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T21:28:52.812+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T21:33:52.823+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T21:38:52.838+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: insert into lignes_panier (nom_produit,panier_id,prix_unitaire,produit_id,quantite) values (?,?,?,?,?)
+Hibernate: update paniers set date_miseajour=?,user_id=? where id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select c1_0.id,c1_0.adresse_livraison,c1_0.date_commande,c1_0.mode_paiement,c1_0.montant_total,c1_0.numero,c1_0.statut,c1_0.user_id from commandes c1_0 where c1_0.user_id=? order by c1_0.date_commande desc
+Hibernate: select l1_0.commande_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_commande l1_0 where l1_0.commande_id=?
+2026-11-21T21:43:52.850+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select c1_0.id,c1_0.adresse_livraison,c1_0.date_commande,c1_0.mode_paiement,c1_0.montant_total,c1_0.numero,c1_0.statut,c1_0.user_id from commandes c1_0 where c1_0.user_id=? order by c1_0.date_commande desc
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select l1_0.commande_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_commande l1_0 where l1_0.commande_id=?
+Hibernate: select c1_0.id,c1_0.adresse_livraison,c1_0.date_commande,c1_0.mode_paiement,c1_0.montant_total,c1_0.numero,c1_0.statut,c1_0.user_id from commandes c1_0 where c1_0.id=?
+Hibernate: select l1_0.commande_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_commande l1_0 where l1_0.commande_id=?
+Hibernate: update commandes set adresse_livraison=?,date_commande=?,mode_paiement=?,montant_total=?,numero=?,statut=?,user_id=? where id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+2026-11-21T21:48:52.866+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: update paniers set date_miseajour=?,user_id=? where id=?
+Hibernate: update lignes_panier set nom_produit=?,panier_id=?,prix_unitaire=?,produit_id=?,quantite=? where id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+Hibernate: update paniers set date_miseajour=?,user_id=? where id=?
+Hibernate: delete from lignes_panier where id=?
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+2026-11-21T21:53:52.876+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+2026-11-21T21:58:52.891+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+Hibernate: select p1_0.id,p1_0.date_miseajour,p1_0.user_id from paniers p1_0 where p1_0.user_id=?
+Hibernate: select l1_0.panier_id,l1_0.id,l1_0.nom_produit,l1_0.prix_unitaire,l1_0.produit_id,l1_0.quantite from lignes_panier l1_0 where l1_0.panier_id=?
+2026-11-21T22:03:52.929+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T22:05:58.618+01:00  INFO 2740 --- [panier-commande-service] [beatExecutor-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_PANIER-COMMANDE-SERVICE/DESKTOP-7GAD4C9:panier-commande-service:8082 - Re-registering apps/PANIER-COMMANDE-SERVICE
+2026-11-21T22:05:58.620+01:00  INFO 2740 --- [panier-commande-service] [beatExecutor-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_PANIER-COMMANDE-SERVICE/DESKTOP-7GAD4C9:panier-commande-service:8082: registering service...
+2026-11-21T22:05:58.661+01:00  INFO 2740 --- [panier-commande-service] [beatExecutor-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_PANIER-COMMANDE-SERVICE/DESKTOP-7GAD4C9:panier-commande-service:8082 - registration status: 204
+2026-11-21T22:06:28.684+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-11-21T22:06:28.689+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-11-21T22:06:28.689+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-11-21T22:06:28.689+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-11-21T22:06:28.689+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-11-21T22:06:28.689+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-11-21T22:06:28.689+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-11-21T22:06:28.712+01:00  INFO 2740 --- [panier-commande-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-11-21T22:08:52.939+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T22:13:52.951+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T22:18:52.962+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T22:23:52.978+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-21T22:28:52.987+01:00  INFO 2740 --- [panier-commande-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration

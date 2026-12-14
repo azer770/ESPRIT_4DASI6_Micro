@@ -1,0 +1,69 @@
+package com.vendo.paniercommande.controller;
+
+import com.vendo.paniercommande.dto.CommandeDTO;
+import com.vendo.paniercommande.dto.CommandeRequest;
+import com.vendo.paniercommande.dto.UpdateCommandeRequest;
+import com.vendo.paniercommande.entity.StatutCommande;
+import com.vendo.paniercommande.service.CommandeService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/commandes")
+@RequiredArgsConstructor
+public class CommandeController {
+
+    private final CommandeService commandeService;
+
+    @PostMapping("/user/{userId}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CommandeDTO passer(@PathVariable Long userId, @Valid @RequestBody CommandeRequest req) {
+        return commandeService.passerCommande(userId, req);
+    }
+
+    @GetMapping("/user/{userId}")
+    public List<CommandeDTO> parUtilisateur(@PathVariable Long userId) {
+        return commandeService.commandesDeLUtilisateur(userId);
+    }
+
+    /** Cote admin */
+    @GetMapping
+    public List<CommandeDTO> toutes() {
+        return commandeService.toutesLesCommandes();
+    }
+
+    @GetMapping("/{id}")
+    public CommandeDTO detail(@PathVariable Long id) {
+        return commandeService.getCommande(id);
+    }
+
+    @PatchMapping("/{id}/statut")
+    public CommandeDTO statut(@PathVariable Long id, @RequestParam StatutCommande statut) {
+        return commandeService.changerStatut(id, statut);
+    }
+
+    @PatchMapping("/valider-toutes")
+    public List<CommandeDTO> validerToutes() {
+        return commandeService.validerToutes();
+    }
+
+    @PatchMapping("/{id}/annuler")
+    public CommandeDTO annuler(@PathVariable Long id) {
+        return commandeService.annuler(id);
+    }
+
+    @PutMapping("/{id}")
+    public CommandeDTO modifier(@PathVariable Long id, @Valid @RequestBody UpdateCommandeRequest req) {
+        return commandeService.modifierCommande(id, req);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimer(@PathVariable Long id) {
+        commandeService.supprimerCommande(id);
+    }
+}
