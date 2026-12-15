@@ -1,0 +1,8 @@
+$kind: collection
+description: Collection Postman complète des 8 scénarios de test pour tn.esprit:messagerie-service.
+variables:
+  baseUrl: http://localhost:8086
+  jwtClientA: <COLLEZ_JWT_CLIENT_A>
+  jwtClientB: <COLLEZ_JWT_CLIENT_B>
+  conversationId: "1"
+  messageId: "1"
