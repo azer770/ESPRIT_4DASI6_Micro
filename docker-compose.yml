@@ -3,14 +3,14 @@ version: '3.8'
 services:
 
   # -------------------------------------------------------
-  # MySQL — base de données du fidelite-service
+  # MySQL — base de données du reclamation-service
   # -------------------------------------------------------
   mysql:
     image: mysql:8.0.33
-    container_name: mysql-fidelite
+    container_name: mysql-reclamation
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: fidelitedb
+      MYSQL_DATABASE: reclamationdb
     ports:
       - "3308:3306"
     volumes:
@@ -71,23 +71,23 @@ services:
     networks:
       - vendo-network
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8761/actuator/health"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8761/eureka/apps"]
       interval: 15s
       timeout: 5s
       retries: 5
 
   # -------------------------------------------------------
-  # Fidelite Service — microservice principal
+  # Reclamation Service — microservice principal
   # -------------------------------------------------------
-  fidelite-service:
+  reclamation-service:
     build:
-      context: ./fidelite-service
+      context: ./reclamation-service
       dockerfile: Dockerfile
-    container_name: fidelite-service
+    container_name: reclamation-service
     ports:
       - "8086:8086"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/fidelitedb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/reclamationdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
       SPRING_RABBITMQ_HOST: rabbitmq

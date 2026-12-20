@@ -53,10 +53,11 @@ public class SecurityConfig {
 
     /**
      * Règles de sécurité :
-     * - /eureka/**          → public (Eureka doit rester accessible)
-     * - GET sur tout        → user ou admin
-     * - POST/PUT/DELETE     → admin seulement
-     * - tout le reste       → authentifié
+     * - /eureka/**                                  → public (Eureka doit rester accessible)
+     * - GET sur /api/**                             → user ou admin
+     * - POST /api/reclamations (+ replies)          → user ou admin (un client peut créer/répondre à une réclamation)
+     * - POST/PUT/PATCH/DELETE sur le reste de /api/ → admin seulement
+     * - tout le reste                               → authentifié
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -65,8 +66,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/eureka/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("user", "admin")
+                .requestMatchers(HttpMethod.POST, "/api/reclamations", "/api/reclamations/*/replies", "/api/reclamation-replies").hasAnyRole("user", "admin")
                 .requestMatchers(HttpMethod.POST, "/api/**").hasRole("admin")
                 .requestMatchers(HttpMethod.PUT, "/api/**").hasRole("admin")
+                .requestMatchers(HttpMethod.PATCH, "/api/**").hasRole("admin")
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("admin")
                 .anyRequest().authenticated()
             )
