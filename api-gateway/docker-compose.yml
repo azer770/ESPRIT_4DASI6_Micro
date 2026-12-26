@@ -1,0 +1,25 @@
+services:
+  api-gateway:
+    build: .
+    image: ecommerce/api-gateway
+    container_name: ecommerce-gateway
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_URL: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      CATALOGUE_GATEWAY_URI: lb://CatalogueAvis
+      PANIER_GATEWAY_URI: lb://panier-commande-service
+      LIVRAISON_GATEWAY_URI: lb://livraison-service
+      MESSAGERIE_GATEWAY_URI: lb://messagerie-service
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    ports:
+      - "8888:8888"
+    networks:
+      ecommerce:
+        aliases:
+          - api-gateway
+
+networks:
+  ecommerce:
+    external: true
+    name: ecommerce

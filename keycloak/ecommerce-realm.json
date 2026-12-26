@@ -1,0 +1,127 @@
+{
+  "realm": "ecommerce",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "attributes": {
+    "up.config": "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"userId\",\"displayName\":\"User ID\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\"}],\"unmanagedAttributePolicy\":\"ENABLED\"}"
+  },
+  "roles": {
+    "realm": [
+      { "name": "CLIENT", "description": "Client e-commerce" },
+      { "name": "VENDEUR", "description": "Vendeur catalogue" },
+      { "name": "SUPPORT", "description": "Agent support client" },
+      { "name": "ADMIN", "description": "Administrateur plateforme" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ecommerce-app",
+      "name": "Ecommerce Microservices & Swagger",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8081/*",
+        "http://localhost:8082/*",
+        "http://localhost:8083/*",
+        "http://localhost:8086/*",
+        "http://localhost:8888/CatalogueAvis/swagger-ui/oauth2-redirect.html",
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": ["*"],
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "userId-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "userId",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "userId",
+            "jsonType.label": "long"
+          }
+        },
+        {
+          "name": "realm-roles-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "client1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ali",
+      "lastName": "Client",
+      "email": "client1@ecommerce.tn",
+      "attributes": { "userId": ["1"] },
+      "credentials": [{ "type": "password", "value": "client1", "temporary": false }],
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sara",
+      "lastName": "Client",
+      "email": "client2@ecommerce.tn",
+      "attributes": { "userId": ["2"] },
+      "credentials": [{ "type": "password", "value": "client2", "temporary": false }],
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "vendeur20",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Karim",
+      "lastName": "Vendeur",
+      "email": "vendeur20@ecommerce.tn",
+      "attributes": { "userId": ["20"] },
+      "credentials": [{ "type": "password", "value": "vendeur20", "temporary": false }],
+      "realmRoles": ["VENDEUR"]
+    },
+    {
+      "username": "support30",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Nadia",
+      "lastName": "Support",
+      "email": "support30@ecommerce.tn",
+      "attributes": { "userId": ["30"] },
+      "credentials": [{ "type": "password", "value": "support30", "temporary": false }],
+      "realmRoles": ["SUPPORT"]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "System",
+      "email": "admin@ecommerce.tn",
+      "attributes": { "userId": ["99"] },
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+﻿node_modules/
+**/node_modules/
+target/
+**/target/
+dist/
+**/dist/
+.idea/
+**/.idea/
+.gradle/
+**/.gradle/
+build/
+**/build/
+*.class
+*.log
+*.iml
+.maven-loyalty-cache/
+.push-stage/

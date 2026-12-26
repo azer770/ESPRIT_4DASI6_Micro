@@ -1,0 +1,29 @@
+services:
+  livraison:
+    build: .
+    image: ecommerce/livraison-service
+    container_name: ecommerce-livraison
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/livraison_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      COMMANDE_SERVICE_URL: http://panier-commande:8082
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    ports:
+      - "8083:8083"
+    networks:
+      ecommerce:
+        aliases:
+          - livraison
+
+networks:
+  ecommerce:
+    external: true
+    name: ecommerce

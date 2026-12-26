@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/conversations/{{conversationId}}/messages"
+method: POST
+headers:
+  Authorization: Bearer {{jwtClientA}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "contenu": "Bonjour, ce produit est-il disponible ?"
+    }
+order: 4000

@@ -1,0 +1,235 @@
+﻿name: ecommerce
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports: ["3306:3306"]
+    volumes: ["mysql_data:/var/lib/mysql"]
+    networks: [ecommerce]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  mongodb:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    ports: ["27017:27017"]
+    volumes: ["mongodb_data:/data/db"]
+    networks: [ecommerce]
+    healthcheck:
+      test: ["CMD", "mongosh", "--username", "admin", "--password", "admin123", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports: ["5672:5672", "15672:15672"]
+    volumes: ["rabbitmq_data:/var/lib/rabbitmq"]
+    networks: [ecommerce]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: "8080"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+    ports: ["8080:8080"]
+    volumes:
+      - ./keycloak/ecommerce-realm.json:/opt/keycloak/data/import/ecommerce-realm.json:ro
+    networks: [ecommerce]
+
+  eureka:
+    build: ./azer2/livraison-service/eureka-server
+    image: ecommerce/eureka-server
+    ports: ["8761:8761"]
+    networks: [ecommerce]
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8761/eureka/apps"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  catalogue-avis:
+    build: ./catalogue-avis/CatalogueAvis/CatalogueAvis
+    image: ecommerce/catalogue-avis
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
+      SPRING_DATA_MONGODB_URI: mongodb://admin:admin123@mongodb:27017/catalogue_avis_db?authSource=admin
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    depends_on:
+      mongodb: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+    networks: [ecommerce]
+
+  panier-commande:
+    build: ./panier/panier-commande-backend
+    image: ecommerce/panier-commande
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/panier_commande_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      CATALOGUE_SERVICE_URL: http://catalogue-avis:8081/CatalogueAvis
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    ports: ["8082:8082"]
+    depends_on:
+      mysql: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+      catalogue-avis: {condition: service_started}
+    networks: [ecommerce]
+
+  livraison:
+    build: ./azer2/livraison-service
+    image: ecommerce/livraison-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/livraison_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      COMMANDE_SERVICE_URL: http://panier-commande:8082
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    ports: ["8083:8083"]
+    depends_on:
+      mysql: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+      panier-commande: {condition: service_started}
+    networks: [ecommerce]
+
+  messagerie:
+    build: ./messagrie-v2/messagerie-service
+    image: ecommerce/messagerie-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_URL: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
+      SPRING_RABBITMQ_HOST: rabbitmq
+      RABBITMQ_HOST: rabbitmq
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/messagerie_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    ports: ["8086:8086"]
+    depends_on:
+      mysql: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+    networks: [ecommerce]
+
+  reclamation-service:
+    build: ./ESPRIT_4DASI6_Micro/reclamation-service
+    image: ecommerce/reclamation-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/reclamationdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    ports: ["8087:8086"]
+    depends_on:
+      mysql: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+    networks: [ecommerce]
+
+  fidelite-service:
+    build: ./fidelite-service
+    image: ecommerce/fidelite-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/fidelitedb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    depends_on:
+      mysql: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+    networks: [ecommerce]
+
+  api-gateway:
+    build: ./api-gateway
+    image: ecommerce/api-gateway
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_URL: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      CATALOGUE_GATEWAY_URI: lb://CatalogueAvis
+      PANIER_GATEWAY_URI: lb://panier-commande-service
+      LIVRAISON_GATEWAY_URI: lb://livraison-service
+      MESSAGERIE_GATEWAY_URI: lb://messagerie-service
+      RECLAMATION_GATEWAY_URI: lb://reclamation-service
+      FIDELITE_GATEWAY_URI: lb://fidelite-service
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    ports: ["8888:8888"]
+    depends_on:
+      eureka: {condition: service_healthy}
+      catalogue-avis: {condition: service_started}
+      panier-commande: {condition: service_started}
+      livraison: {condition: service_started}
+      messagerie: {condition: service_started}
+      reclamation-service: {condition: service_started}
+      fidelite-service: {condition: service_started}
+    networks: [ecommerce]
+
+volumes:
+  mysql_data:
+  mongodb_data:
+  rabbitmq_data:
+
+networks:
+  ecommerce:
+    name: ecommerce
+    driver: bridge
+
