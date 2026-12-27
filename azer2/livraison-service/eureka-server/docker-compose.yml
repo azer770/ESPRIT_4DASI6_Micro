@@ -1,0 +1,18 @@
+services:
+  eureka:
+    build: .
+    image: ecommerce/eureka-server
+    container_name: ecommerce-eureka
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+    ports:
+      - "8761:8761"
+    networks:
+      ecommerce:
+        aliases:
+          - eureka
+
+networks:
+  ecommerce:
+    external: true
+    name: ecommerce

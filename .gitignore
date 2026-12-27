@@ -1,0 +1,20 @@
+# Build output
+**/target/
+**/build/
+**/dist/
+**/node_modules/
+**/*.class
+
+# IDE and local validation cache
+**/.idea/
+**/*.iml
+.maven-loyalty-cache/
+.push-stage/
+fidelite-branch-test/
+fidelite-service/certs/host-tls-root.cer
+
+# Local files
+*.log
+.DS_Store
+ESPRIT_4DASI6_Micro/reclamation-service/certs/host-tls-root.cer
+panier/panier-commande-backend/certs/host-tls-root.cer

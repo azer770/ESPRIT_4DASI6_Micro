@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/conversations/{{conversationId}}"
+method: GET
+headers:
+  Authorization: Bearer {{jwtClientB}}
+order: 7000

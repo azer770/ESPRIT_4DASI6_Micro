@@ -1,0 +1,71 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:*"
+              - "http://127.0.0.1:*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        - id: catalogue-avis-service
+          uri: ${CATALOGUE_GATEWAY_URI:lb://CatalogueAvis}
+          predicates:
+            - Path=/CatalogueAvis/**
+
+        - id: panier-commande-service
+          uri: ${PANIER_GATEWAY_URI:lb://panier-commande-service}
+          predicates:
+            - Path=/api/panier/**,/api/commandes/**
+
+        - id: livraison-service
+          uri: ${LIVRAISON_GATEWAY_URI:lb://livraison-service}
+          predicates:
+            - Path=/api/paiements/**,/api/livraisons/**,/api/transporteurs/**
+
+        - id: messagerie-service
+          uri: ${MESSAGERIE_GATEWAY_URI:lb://messagerie-service}
+          predicates:
+            - Path=/api/conversations/**,/api/messages/**,/ws/**
+
+        - id: reclamation-service
+          uri: ${RECLAMATION_GATEWAY_URI:lb://reclamation-service}
+          predicates:
+            - Path=/api/reclamations/**,/api/reclamation-categories/**,/api/reclamation-replies/**
+
+        - id: fidelite-service
+          uri: ${FIDELITE_GATEWAY_URI:lb://fidelite-service}
+          predicates:
+            - Path=/api/loyalty-accounts/**,/api/loyalty-levels/**,/api/points-transactions/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

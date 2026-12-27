@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/conversations/{{conversationId}}/participants"
+method: POST
+headers:
+  Authorization: Bearer {{jwtClientA}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "userId": 5,
+      "role": "SUPPORT"
+    }
+order: 3000

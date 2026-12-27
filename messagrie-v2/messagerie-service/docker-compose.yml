@@ -1,0 +1,27 @@
+services:
+  messagerie:
+    build: .
+    image: ecommerce/messagerie-service
+    container_name: ecommerce-messagerie
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_URL: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
+      SPRING_RABBITMQ_HOST: rabbitmq
+      RABBITMQ_HOST: rabbitmq
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/messagerie_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
+    ports:
+      - "8086:8086"
+    networks:
+      ecommerce:
+        aliases:
+          - messagerie
+
+networks:
+  ecommerce:
+    external: true
+    name: ecommerce

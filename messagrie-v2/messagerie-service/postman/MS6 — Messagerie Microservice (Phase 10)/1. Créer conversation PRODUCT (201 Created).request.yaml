@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/conversations"
+method: POST
+headers:
+  Authorization: Bearer {{jwtClientA}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "type": "PRODUCT",
+      "productId": 25,
+      "otherParticipantId": 20
+    }
+order: 1000
