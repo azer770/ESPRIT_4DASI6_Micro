@@ -18,3 +18,8 @@ fidelite-service/certs/host-tls-root.cer
 .DS_Store
 ESPRIT_4DASI6_Micro/reclamation-service/certs/host-tls-root.cer
 panier/panier-commande-backend/certs/host-tls-root.cer
+
+# Local build and Docker trust artifacts
+.codex-buildx/
+.maven-cache/
+**/certs/host-tls-root.cer
