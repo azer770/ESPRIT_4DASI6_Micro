@@ -1,7 +1,9 @@
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY pom.xml .
-COPY src ./src
+COPY . .
+RUN if [ -f certs/host-tls-root.cer ]; then keytool -importcert -noprompt -trustcacerts \
+    -alias host-tls-root -file certs/host-tls-root.cer \
+    -keystore "${JAVA_HOME}/lib/security/cacerts" -storepass changeit; fi
 RUN mvn -B -DskipTests package \
     && find target -maxdepth 1 -type f -name '*.jar' ! -name '*original*' -exec cp {} /app/application.jar \;
 
