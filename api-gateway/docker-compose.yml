@@ -7,7 +7,7 @@ services:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       EUREKA_URL: http://eureka:8761/eureka/
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
-      CATALOGUE_GATEWAY_URI: lb://CatalogueAvis
+      CATALOGUE_GATEWAY_URI: lb://catalogue-service
       PANIER_GATEWAY_URI: lb://panier-commande-service
       LIVRAISON_GATEWAY_URI: lb://livraison-service
       MESSAGERIE_GATEWAY_URI: lb://messagerie-service

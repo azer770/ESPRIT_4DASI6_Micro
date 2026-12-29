@@ -94,7 +94,8 @@ public class LivraisonService {
                 "Livraison créée — paiement à la livraison");
 
         publisher.deliveryStatusChanged(
-                new DeliveryStatusChangedEvent(l.getOrderId(), l.getUserId(), l.getStatut()));
+                new DeliveryStatusChangedEvent(l.getOrderId(), l.getUserId(), l.getStatut(), l.getId(),
+                        "Livraison créée pour paiement sur place"));
 
         log.info("[SUR_PLACE] Livraison {} créée pour commande {}", l.getId(), req.orderId());
         return l;
@@ -178,13 +179,6 @@ public class LivraisonService {
         paiement.setDatePaiement(LocalDateTime.now());
         paiementRepo.save(paiement);
 
-        // Notifier le service commande → statut PAYEE
-        try {
-            commandeClient.changerStatut(orderId, "PAYEE");
-        } catch (Exception e) {
-            log.warn("[EN_LIGNE] Impossible de notifier le service commande pour orderId={}: {}", orderId, e.getMessage());
-        }
-
         // Créer la livraison
         Livraison l = creerLivraison(orderId, paiement.getUserId(), paiement,
                 "Livraison créée après paiement Konnect confirmé");
@@ -192,7 +186,8 @@ public class LivraisonService {
         publisher.paymentSucceeded(
                 new PaymentSucceededEvent(paiement.getOrderId(), paiement.getReference()));
         publisher.deliveryStatusChanged(
-                new DeliveryStatusChangedEvent(l.getOrderId(), l.getUserId(), l.getStatut()));
+                new DeliveryStatusChangedEvent(l.getOrderId(), l.getUserId(), l.getStatut(), l.getId(),
+                        "Livraison créée après paiement confirmé"));
 
         log.info("[EN_LIGNE] Livraison {} créée pour commande {} après confirmation Konnect",
                 l.getId(), orderId);
@@ -232,12 +227,6 @@ public class LivraisonService {
                 p.setDatePaiement(LocalDateTime.now());
                 paiementRepo.save(p);
                 publisher.paymentSucceeded(new PaymentSucceededEvent(p.getOrderId(), p.getReference()));
-                try {
-                    commandeClient.changerStatut(p.getOrderId(), "PAYEE");
-                } catch (Exception e) {
-                    log.warn("[SUR_PLACE] Impossible de notifier le service commande pour orderId={}: {}",
-                            p.getOrderId(), e.getMessage());
-                }
                 log.info("[SUR_PLACE] Paiement {} encaissé à la livraison pour commande {}",
                         p.getId(), p.getOrderId());
             }
@@ -300,7 +289,7 @@ public class LivraisonService {
         l.getHistorique().add(historique(statut, commentaire));
         livraisonRepo.save(l);
         publisher.deliveryStatusChanged(
-                new DeliveryStatusChangedEvent(l.getOrderId(), l.getUserId(), statut));
+                new DeliveryStatusChangedEvent(l.getOrderId(), l.getUserId(), statut, l.getId(), commentaire));
         return l;
     }
 

@@ -23,29 +23,29 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  produits: () => request("/CatalogueAvis/produit/afficherListProduit"),
-  produitsVendeur: () => request("/CatalogueAvis/produit/mesProduits"),
-  rattacherProduitVendeur: (id) => request(`/CatalogueAvis/produit/${encodeURIComponent(id)}/rattacher`, { method: "PUT" }),
-  supprimerProduit: (id) => request(`/CatalogueAvis/produit/supprimerProduit/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  ajouterStock: (id, quantite) => request(`/CatalogueAvis/produit/ajouterStock/${encodeURIComponent(id)}?quantite=${quantite}`, { method: "PUT" }),
+  produits: () => request("/CatalogueService/produit/afficherListProduit"),
+  produitsVendeur: () => request("/CatalogueService/produit/mesProduits"),
+  rattacherProduitVendeur: (id) => request(`/CatalogueService/produit/${encodeURIComponent(id)}/rattacher`, { method: "PUT" }),
+  supprimerProduit: (id) => request(`/CatalogueService/produit/supprimerProduit/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  ajouterStock: (id, quantite) => request(`/CatalogueService/produit/ajouterStock/${encodeURIComponent(id)}?quantite=${quantite}`, { method: "PUT" }),
   gainsVendeur: () => request("/api/commandes/vendeur/gains"),
   rechercher: (nom) =>
-    request(`/CatalogueAvis/produit/rechercherProduit?nom=${encodeURIComponent(nom)}`),
-  categories: () => request("/CatalogueAvis/categorie/afficherListCategorie"),
+    request(`/CatalogueService/produit/rechercherProduit?nom=${encodeURIComponent(nom)}`),
+  categories: () => request("/CatalogueService/categorie/afficherListCategorie"),
   ajouterCategorie: (body) =>
-    request("/CatalogueAvis/categorie/ajouterCategorie", {
+    request("/CatalogueService/categorie/ajouterCategorie", {
       method: "POST",
       body: JSON.stringify(body),
     }),
   ajouterProduit: (body) =>
-    request("/CatalogueAvis/produit/ajouterProduit", {
+    request("/CatalogueService/produit/ajouterProduit", {
       method: "POST",
       body: JSON.stringify(body),
     }),
   imagesProduit: (produitId) =>
-    request(`/CatalogueAvis/imageProduit/afficherImagesParProduit/${encodeURIComponent(produitId)}`),
+    request(`/CatalogueService/imageProduit/afficherImagesParProduit/${encodeURIComponent(produitId)}`),
   ajouterImageProduit: (produitId, body) =>
-    request(`/CatalogueAvis/imageProduit/ajouterImageEtAffecter/${encodeURIComponent(produitId)}`, {
+    request(`/CatalogueService/imageProduit/ajouterImageEtAffecter/${encodeURIComponent(produitId)}`, {
       method: "POST",
       body: JSON.stringify(body),
     }),

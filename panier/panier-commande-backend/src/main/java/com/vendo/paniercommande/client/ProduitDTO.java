@@ -2,7 +2,7 @@ package com.vendo.paniercommande.client;
 
 import java.math.BigDecimal;
 
-/** Champs alignes sur l'entite Produit du microservice CatalogueAvis. */
+/** Champs alignes sur l'entite Produit du microservice Catalogue. */
 public record ProduitDTO(
         String idProduit,
         String nom,

@@ -38,14 +38,15 @@ public class ReclamationEventConsumer {
      */
     @RabbitListener(queues = RabbitMQConfig.QUEUE_RECLAMATION_COMMANDE)
     @Transactional
-    public void handleCommandeEvent(CommandeEvent event) {
-        log.info("[RabbitMQ] Événement commande reçu : {} pour commande {}", event.statut(), event.commandeId());
+    public void handleCommandeEvent(OrderCancelledEvent event) {
+        log.info("[RabbitMQ] Événement commande annulée reçu pour commande {}", event.orderId());
 
-        if (!"ANNULEE".equalsIgnoreCase(event.statut()) || event.commandeId() == null) {
+        if (event.orderId() == null) {
             return;
         }
 
-        List<Reclamation> linked = reclamationRepository.findByOrderIdOrderByCreatedAtDesc(event.commandeId());
+        String orderId = String.valueOf(event.orderId());
+        List<Reclamation> linked = reclamationRepository.findByOrderIdOrderByCreatedAtDesc(orderId);
         for (Reclamation reclamation : linked) {
             if (reclamation.getStatus() == ReclamationStatus.CLOSED) {
                 continue;
@@ -55,7 +56,7 @@ public class ReclamationEventConsumer {
             note.setAuthorId("SYSTEM");
             note.setAuthorRole(AuthorRole.SYSTEM);
             note.setInternalNote(true);
-            note.setMessage("La commande " + event.commandeId() + " a été annulée automatiquement (événement RabbitMQ).");
+            note.setMessage("La commande " + orderId + " a été annulée automatiquement (événement RabbitMQ).");
             replyRepository.save(note);
         }
     }
@@ -65,29 +66,35 @@ public class ReclamationEventConsumer {
      */
     @RabbitListener(queues = RabbitMQConfig.QUEUE_RECLAMATION_LIVRAISON)
     @Transactional
-    public void handleLivraisonEvent(LivraisonEvent event) {
-        log.info("[RabbitMQ] Livraison échouée reçue : livraison {} pour customer {}",
-                event.livraisonId(), event.customerId());
+    public void handleLivraisonEvent(DeliveryStatusChangedEvent event) {
+        if (event.statut() == null || !"ECHEC".equalsIgnoreCase(event.statut())) return;
+        if (event.orderId() == null || event.userId() == null) return;
 
-        if (event.livraisonId() != null && reclamationRepository.existsByLivraisonId(event.livraisonId())) {
-            log.info("[RabbitMQ] Réclamation déjà créée pour livraison {}, événement ignoré.", event.livraisonId());
+        String deliveryId = event.deliveryId() == null
+                ? String.valueOf(event.orderId()) : String.valueOf(event.deliveryId());
+        String orderId = String.valueOf(event.orderId());
+        log.info("[RabbitMQ] Échec de livraison reçu : livraison {} pour customer {}", deliveryId, event.userId());
+
+        if (reclamationRepository.existsByLivraisonId(deliveryId)) {
+            log.info("[RabbitMQ] Réclamation déjà créée pour livraison {}, événement ignoré.", deliveryId);
             return;
         }
 
         Reclamation reclamation = new Reclamation();
-        reclamation.setCustomerId(event.customerId());
-        reclamation.setOrderId(event.commandeId());
-        reclamation.setLivraisonId(event.livraisonId());
-        reclamation.setSubject("Échec de livraison — commande " + event.commandeId());
-        String motif = (event.motif() != null && !event.motif().isBlank()) ? event.motif() : "Motif non précisé";
+        reclamation.setCustomerId(event.userId());
+        reclamation.setOrderId(orderId);
+        reclamation.setLivraisonId(deliveryId);
+        reclamation.setSubject("Échec de livraison — commande " + orderId);
+        String motif = (event.commentaire() != null && !event.commentaire().isBlank())
+                ? event.commentaire() : "Motif non précisé";
         reclamation.setDescription("Réclamation ouverte automatiquement suite à un échec de livraison ("
-                + event.livraisonId() + "). Motif : " + motif);
+                + deliveryId + "). Motif : " + motif);
         reclamation.setPriority(Priority.HIGH);
         reclamation.setStatus(ReclamationStatus.OPEN);
 
         Reclamation saved = reclamationRepository.save(reclamation);
         eventProducer.publishCreated(saved);
         log.info("[RabbitMQ] Réclamation {} créée automatiquement pour livraison {}",
-                saved.getReference(), event.livraisonId());
+                saved.getReference(), deliveryId);
     }
 }

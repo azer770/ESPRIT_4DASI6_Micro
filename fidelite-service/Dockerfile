@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # ---- Build stage ----
 FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
@@ -10,9 +11,9 @@ RUN keytool -importcert -noprompt -trustcacerts \
     -storepass changeit \
     && rm /tmp/host-tls-root.cer
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
+RUN --mount=type=cache,target=/root/.m2 mvn dependency:go-offline -B
 COPY src ./src
-RUN mvn package -DskipTests -B
+RUN --mount=type=cache,target=/root/.m2 mvn package -DskipTests -B
 
 # ---- Run stage ----
 FROM eclipse-temurin:17-jre-alpine

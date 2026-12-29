@@ -12,7 +12,7 @@ Swagger : http://localhost:8084/AvisService/swagger-ui/index.html
 
 ## Lancer (depuis la racine du projet)
     docker compose up -d mongodb rabbitmq keycloak eureka
-Puis lancer `CatalogueAvisApplication` et `AvisServiceApplication` (profil `dev` pour tester sans token).
+Puis lancer `CatalogueServiceApplication` et `AvisServiceApplication` (profil `dev` pour tester sans token).
 
 ## Récupérer les anciennes données (une seule fois)
     docker compose cp catalogue-avis/migration-mongo.js mongodb:/tmp/m.js

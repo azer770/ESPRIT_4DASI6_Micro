@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-/** Relaye le Bearer JWT Keycloak entrant vers les appels OpenFeign (CatalogueAvis). */
+/** Relaye le Bearer JWT Keycloak entrant vers les appels OpenFeign (Catalogue). */
 @Component
 public class FeignAuthInterceptor implements RequestInterceptor {
 

@@ -81,7 +81,7 @@ public class PanierService {
         } catch (FeignException.NotFound | IllegalArgumentException e) {
             throw new ResourceNotFoundException("Produit introuvable : " + produitId);
         } catch (FeignException e) {
-            throw new BusinessException("Impossible de contacter CatalogueAvis : " + e.getMessage());
+            throw new BusinessException("Impossible de contacter Catalogue : " + e.getMessage());
         }
     }
 

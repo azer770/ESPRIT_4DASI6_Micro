@@ -12,8 +12,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDateTime;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -35,8 +33,8 @@ class ReclamationEventConsumerTest {
 
     @Test
     void failedDeliveryCreatesHighPriorityReclamationOnce() {
-        LivraisonEvent event = new LivraisonEvent("LIV-99", "CMD-88", 12L, "Client absent", LocalDateTime.now());
-        when(reclamationRepository.existsByLivraisonId("LIV-99")).thenReturn(false);
+        DeliveryStatusChangedEvent event = new DeliveryStatusChangedEvent(88L, 12L, "ECHEC", 99L, "Client absent");
+        when(reclamationRepository.existsByLivraisonId("99")).thenReturn(false);
         when(reclamationRepository.save(any(Reclamation.class))).thenAnswer(inv -> {
             Reclamation r = inv.getArgument(0);
             r.setId(7L);
@@ -50,8 +48,8 @@ class ReclamationEventConsumerTest {
         verify(reclamationRepository).save(captor.capture());
         Reclamation saved = captor.getValue();
         assertThat(saved.getCustomerId()).isEqualTo(12L);
-        assertThat(saved.getOrderId()).isEqualTo("CMD-88");
-        assertThat(saved.getLivraisonId()).isEqualTo("LIV-99");
+        assertThat(saved.getOrderId()).isEqualTo("88");
+        assertThat(saved.getLivraisonId()).isEqualTo("99");
         assertThat(saved.getPriority()).isEqualTo(Priority.HIGH);
         assertThat(saved.getStatus()).isEqualTo(ReclamationStatus.OPEN);
         verify(eventProducer).publishCreated(saved);
@@ -59,10 +57,18 @@ class ReclamationEventConsumerTest {
 
     @Test
     void duplicateFailedDeliveryEventIsIgnored() {
-        LivraisonEvent event = new LivraisonEvent("LIV-99", "CMD-88", 12L, "Client absent", LocalDateTime.now());
-        when(reclamationRepository.existsByLivraisonId("LIV-99")).thenReturn(true);
+        DeliveryStatusChangedEvent event = new DeliveryStatusChangedEvent(88L, 12L, "ECHEC", 99L, "Client absent");
+        when(reclamationRepository.existsByLivraisonId("99")).thenReturn(true);
 
         consumer.handleLivraisonEvent(event);
+
+        verify(reclamationRepository, never()).save(any());
+        verify(eventProducer, never()).publishCreated(any());
+    }
+
+    @Test
+    void nonFailedDeliveryDoesNotCreateReclamation() {
+        consumer.handleLivraisonEvent(new DeliveryStatusChangedEvent(88L, 12L, "LIVREE", 99L, null));
 
         verify(reclamationRepository, never()).save(any());
         verify(eventProducer, never()).publishCreated(any());

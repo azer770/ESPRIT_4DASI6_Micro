@@ -24,10 +24,14 @@ spring:
             allowedHeaders: "*"
             allowCredentials: true
       routes:
-        - id: catalogue-avis-service
-          uri: ${CATALOGUE_GATEWAY_URI:lb://CatalogueAvis}
+        - id: catalogue-service
+          uri: ${CATALOGUE_GATEWAY_URI:lb://catalogue-service}
           predicates:
-            - Path=/CatalogueAvis/**
+            - Path=/CatalogueService/**,/CatalogueAvis/**
+          filters:
+            - RemoveRequestHeader=X-Internal-Service-Key
+            # Les anciens clients utilisent encore le préfixe du catalogue avant séparation.
+            - RewritePath=^/CatalogueAvis(?=/|$), /CatalogueService
 
         - id: avis-service
           uri: ${AVIS_GATEWAY_URI:lb://AvisService}
@@ -43,6 +47,12 @@ spring:
           uri: ${LIVRAISON_GATEWAY_URI:lb://livraison-service}
           predicates:
             - Path=/api/paiements/**,/api/livraisons/**,/api/transporteurs/**
+
+        - id: messagerie-websocket
+          uri: lb:ws://messagerie-service
+          predicates:
+            - Path=/ws/**
+            - Header=Upgrade, (?i)websocket
 
         - id: messagerie-service
           uri: ${MESSAGERIE_GATEWAY_URI:lb://messagerie-service}

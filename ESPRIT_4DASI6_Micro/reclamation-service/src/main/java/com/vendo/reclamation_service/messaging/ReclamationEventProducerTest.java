@@ -4,11 +4,9 @@ import com.vendo.reclamation_service.config.RabbitMQConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 /**
  * Contrôleur de test uniquement.
@@ -16,6 +14,7 @@ import java.time.LocalDateTime;
  * sans avoir besoin que commande-service ou livraison-service soient démarrés.
  */
 @RestController
+@Profile("simulation")
 @RequestMapping("/api/test/events")
 @Tag(name = "Test Events", description = "Simulation d'événements RabbitMQ pour tests")
 public class ReclamationEventProducerTest {
@@ -29,49 +28,34 @@ public class ReclamationEventProducerTest {
     @PostMapping("/commande-annulee")
     @Operation(summary = "Simuler une commande annulée (ajoute une note système aux réclamations liées)")
     public ResponseEntity<String> simulerCommandeAnnulee(
-            @RequestParam Long customerId,
-            @RequestParam String commandeId,
-            @RequestParam BigDecimal montant) {
-
-        CommandeEvent event = new CommandeEvent(
-                commandeId,
-                customerId,
-                montant,
-                "ANNULEE",
-                LocalDateTime.now()
-        );
+            @RequestParam Long commandeId) {
 
         rabbitTemplate.convertAndSend(
-                RabbitMQConfig.EXCHANGE_COMMANDE,
+                RabbitMQConfig.EXCHANGE_ECOMMERCE,
                 RabbitMQConfig.ROUTING_KEY_COMMANDE_ANNULEE,
-                event
+                new OrderCancelledEvent(commandeId)
         );
 
-        return ResponseEntity.ok("Événement 'commande.annulee' envoyé pour commande " + commandeId);
+        return ResponseEntity.ok("Événement 'order.cancelled' envoyé pour commande " + commandeId);
     }
 
     @PostMapping("/livraison-echouee")
     @Operation(summary = "Simuler un échec de livraison (crée automatiquement une réclamation HIGH)")
     public ResponseEntity<String> simulerLivraisonEchouee(
             @RequestParam Long customerId,
-            @RequestParam String commandeId,
-            @RequestParam String livraisonId,
+            @RequestParam Long commandeId,
+            @RequestParam Long livraisonId,
             @RequestParam(defaultValue = "Adresse introuvable") String motif) {
 
-        LivraisonEvent event = new LivraisonEvent(
-                livraisonId,
-                commandeId,
-                customerId,
-                motif,
-                LocalDateTime.now()
-        );
+        DeliveryStatusChangedEvent event = new DeliveryStatusChangedEvent(
+                commandeId, customerId, "ECHEC", livraisonId, motif);
 
         rabbitTemplate.convertAndSend(
-                RabbitMQConfig.EXCHANGE_LIVRAISON,
-                RabbitMQConfig.ROUTING_KEY_LIVRAISON_ECHOUEE,
+                RabbitMQConfig.EXCHANGE_ECOMMERCE,
+                RabbitMQConfig.ROUTING_KEY_LIVRAISON_STATUS,
                 event
         );
 
-        return ResponseEntity.ok("Événement 'livraison.echouee' envoyé pour livraison " + livraisonId);
+        return ResponseEntity.ok("Événement 'delivery.status.changed' (ECHEC) envoyé pour livraison " + livraisonId);
     }
 }

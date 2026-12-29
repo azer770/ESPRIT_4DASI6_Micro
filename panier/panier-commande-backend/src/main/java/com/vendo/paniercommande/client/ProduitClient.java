@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.util.List;
 
-@FeignClient(name = "CatalogueAvis", url = "${catalogue.service.url:http://localhost:8081/CatalogueAvis}", primary = false)
+@FeignClient(name = "catalogue-service", url = "${catalogue.service.url:http://localhost:8081/CatalogueService}", primary = false)
 public interface ProduitClient {
 
     @GetMapping("/produit/afficherProduit/{idProduit}")
@@ -21,5 +21,6 @@ public interface ProduitClient {
     /** quantite positive = entree de stock, negative = sortie de stock */
     @PutMapping("/produit/ajouterStock/{idProduit}")
     ProduitDTO ajouterStock(@PathVariable("idProduit") String idProduit,
-                            @RequestParam("quantite") int quantite);
+                            @RequestParam("quantite") int quantite,
+                            @RequestHeader("X-Internal-Service-Key") String internalServiceKey);
 }

@@ -56,7 +56,7 @@ class PanierCommandeServiceTest {
         when(panierRepository.findByUserId(1L)).thenReturn(Optional.of(panier));
         when(panierRepository.save(any(Panier.class))).thenAnswer(inv -> inv.getArgument(0));
         when(produitClient.getProduit("prod-1"))
-                .thenReturn(new ProduitDTO("prod-1", "Produit 1", BigDecimal.valueOf(25.5), 10));
+                .thenReturn(new ProduitDTO("prod-1", "Produit 1", BigDecimal.valueOf(25.5), 10, null));
 
         PanierDTO apresAjout = panierService.ajouterProduit(1L, new AjoutPanierRequest("prod-1", 2));
         assertEquals(51.0, apresAjout.getTotal(), 0.001);
@@ -81,9 +81,9 @@ class PanierCommandeServiceTest {
         when(panierRepository.findByUserId(1L)).thenReturn(Optional.of(panier));
         when(panierRepository.save(any(Panier.class))).thenAnswer(inv -> inv.getArgument(0));
         when(produitClient.getProduit("prod-2"))
-                .thenReturn(new ProduitDTO("prod-2", "Produit 2", BigDecimal.valueOf(20.0), 10));
-        when(produitClient.ajouterStock("prod-2", -3))
-                .thenReturn(new ProduitDTO("prod-2", "Produit 2", BigDecimal.valueOf(20.0), 7));
+                .thenReturn(new ProduitDTO("prod-2", "Produit 2", BigDecimal.valueOf(20.0), 10, null));
+        when(produitClient.ajouterStock("prod-2", -3, null))
+                .thenReturn(new ProduitDTO("prod-2", "Produit 2", BigDecimal.valueOf(20.0), 7, null));
         when(commandeRepository.save(any(Commande.class))).thenAnswer(inv -> {
             Commande c = inv.getArgument(0);
             c.setId(50L);
@@ -93,7 +93,7 @@ class PanierCommandeServiceTest {
         AdresseDTO adresse = new AdresseDTO(null, "12 rue de la Liberte", "Tunis", "1000", "20123456");
         CommandeDTO dto = commandeService.passerCommande(1L, new CommandeRequest(adresse, 10.0));
 
-        verify(produitClient).ajouterStock("prod-2", -3);
+        verify(produitClient).ajouterStock("prod-2", -3, null);
         assertEquals(50L, dto.getId());
         assertEquals(1L, dto.getUserId());
         assertEquals(StatutCommande.CREEE, dto.getStatut());

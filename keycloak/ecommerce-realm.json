@@ -30,6 +30,7 @@
         "http://localhost:8082/*",
         "http://localhost:8083/*",
         "http://localhost:8086/*",
+        "http://localhost:8888/CatalogueService/swagger-ui/oauth2-redirect.html",
         "http://localhost:8888/CatalogueAvis/swagger-ui/oauth2-redirect.html",
         "http://localhost:8888/AvisService/swagger-ui/oauth2-redirect.html",
         "http://localhost:8084/*",

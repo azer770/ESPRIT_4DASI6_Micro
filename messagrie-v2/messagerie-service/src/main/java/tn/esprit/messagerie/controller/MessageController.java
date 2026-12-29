@@ -10,6 +10,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.messagerie.dto.MessageRequest;
 import tn.esprit.messagerie.dto.MessageResponse;
+import tn.esprit.messagerie.entity.ReclamationNotification;
+import tn.esprit.messagerie.repository.ReclamationNotificationRepository;
 import tn.esprit.messagerie.security.AuthenticatedUser;
 import tn.esprit.messagerie.service.MessageService;
 
@@ -19,6 +21,14 @@ import tn.esprit.messagerie.service.MessageService;
 public class MessageController {
 
     private final MessageService messageService;
+    private final ReclamationNotificationRepository notifications;
+
+    @GetMapping("/messages/notifications")
+    public Page<ReclamationNotification> getNotifications(
+            @PageableDefault(size = 50) Pageable pageable,
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return notifications.findByCustomerIdOrderByOccurredAtDesc(currentUser.userId(), pageable);
+    }
 
     @PostMapping("/conversations/{id}/messages")
     @ResponseStatus(HttpStatus.CREATED)

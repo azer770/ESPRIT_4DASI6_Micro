@@ -17,8 +17,7 @@ public class RabbitMQConfig {
     // Exchanges
     // -------------------------------------------------------
     public static final String EXCHANGE_RECLAMATION = "reclamation.exchange";
-    public static final String EXCHANGE_COMMANDE    = "commande.exchange";
-    public static final String EXCHANGE_LIVRAISON   = "livraison.exchange";
+    public static final String EXCHANGE_ECOMMERCE   = "ecommerce.events";
     public static final String EXCHANGE_SUPPORT     = "support.exchange";
 
     // -------------------------------------------------------
@@ -35,8 +34,8 @@ public class RabbitMQConfig {
     public static final String ROUTING_KEY_RECLAMATION_STATUS_UPDATED = "reclamation.status-updated";
     public static final String ROUTING_KEY_RECLAMATION_RESOLVED       = "reclamation.resolved";
 
-    public static final String ROUTING_KEY_COMMANDE_ANNULEE  = "commande.annulee";
-    public static final String ROUTING_KEY_LIVRAISON_ECHOUEE = "livraison.echouee";
+    public static final String ROUTING_KEY_COMMANDE_ANNULEE  = "order.cancelled";
+    public static final String ROUTING_KEY_LIVRAISON_STATUS  = "delivery.status.changed";
     public static final String ROUTING_KEY_TICKET_CREATED = "ticket.created";
 
     // -------------------------------------------------------
@@ -48,13 +47,8 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public TopicExchange commandeExchange() {
-        return new TopicExchange(EXCHANGE_COMMANDE, true, false);
-    }
-
-    @Bean
-    public TopicExchange livraisonExchange() {
-        return new TopicExchange(EXCHANGE_LIVRAISON, true, false);
+    public TopicExchange ecommerceExchange() {
+        return new TopicExchange(EXCHANGE_ECOMMERCE, true, false);
     }
 
     @Bean
@@ -95,7 +89,7 @@ public class RabbitMQConfig {
     public Binding bindingCommandeAnnulee() {
         return BindingBuilder
                 .bind(reclamationCommandeQueue())
-                .to(commandeExchange())
+                .to(ecommerceExchange())
                 .with(ROUTING_KEY_COMMANDE_ANNULEE);
     }
 
@@ -103,8 +97,8 @@ public class RabbitMQConfig {
     public Binding bindingLivraisonEchouee() {
         return BindingBuilder
                 .bind(reclamationLivraisonQueue())
-                .to(livraisonExchange())
-                .with(ROUTING_KEY_LIVRAISON_ECHOUEE);
+                .to(ecommerceExchange())
+                .with(ROUTING_KEY_LIVRAISON_STATUS);
     }
 
     // -------------------------------------------------------
@@ -112,7 +106,9 @@ public class RabbitMQConfig {
     // -------------------------------------------------------
     @Bean
     public MessageConverter jsonMessageConverter() {
-        return new Jackson2JsonMessageConverter();
+        Jackson2JsonMessageConverter converter = new Jackson2JsonMessageConverter();
+        converter.setAlwaysConvertToInferredType(true);
+        return converter;
     }
 
     @Bean

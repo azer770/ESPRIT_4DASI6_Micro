@@ -14,6 +14,7 @@ fidelite-branch-test/
 fidelite-service/certs/host-tls-root.cer
 
 # Local files
+.env
 *.log
 .DS_Store
 ESPRIT_4DASI6_Micro/reclamation-service/certs/host-tls-root.cer

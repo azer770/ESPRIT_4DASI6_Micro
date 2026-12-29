@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
 # Trust the Windows TLS inspection root used by this machine's network path.
@@ -10,7 +11,7 @@ RUN keytool -importcert -noprompt -trustcacerts \
     && rm /tmp/host-tls-root.cer
 COPY pom.xml .
 COPY src ./src
-RUN mvn -B -DskipTests package \
+RUN --mount=type=cache,target=/root/.m2 mvn -B -DskipTests package \
     && find target -maxdepth 1 -type f -name '*.jar' ! -name '*original*' -exec cp {} /app/application.jar \;
 
 FROM eclipse-temurin:21-jre-alpine

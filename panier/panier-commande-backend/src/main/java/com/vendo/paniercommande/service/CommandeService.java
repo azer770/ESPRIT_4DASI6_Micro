@@ -22,6 +22,7 @@ import com.vendo.paniercommande.repository.PanierRepository;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,7 +44,10 @@ public class CommandeService {
     private final ProduitClient produitClient;
     private final CommandeEventPublisher eventPublisher;
 
-    /** Transforme le panier de l'utilisateur en commande, decremente le stock CatalogueAvis, puis vide le panier. */
+    @Value("${catalogue.internal.service.key:}")
+    private String catalogueInternalServiceKey;
+
+    /** Transforme le panier de l'utilisateur en commande, decremente le stock Catalogue, puis vide le panier. */
     @Transactional
     public CommandeDTO passerCommande(Long userId, CommandeRequest req) {
         Panier panier = panierRepository.findByUserId(userId)
@@ -66,7 +70,7 @@ public class CommandeService {
                     throw new BusinessException("Stock insuffisant pour le produit " + lp.getProduitId()
                             + " (disponible : " + produit.quantiteStock() + ")");
                 }
-                produitClient.ajouterStock(lp.getProduitId(), -lp.getQuantite());
+                produitClient.ajouterStock(lp.getProduitId(), -lp.getQuantite(), catalogueInternalServiceKey);
                 decremented.add(lp);
 
                 LigneCommande lc = new LigneCommande();
@@ -80,10 +84,10 @@ public class CommandeService {
             throw new ResourceNotFoundException("Produit introuvable lors de la commande : " + e.getMessage());
         } catch (FeignException.BadRequest e) {
             restaurerStockPanier(decremented);
-            throw new BusinessException("Stock insuffisant dans CatalogueAvis");
+            throw new BusinessException("Stock insuffisant dans Catalogue");
         } catch (FeignException e) {
             restaurerStockPanier(decremented);
-            throw new BusinessException("Impossible de contacter CatalogueAvis : " + e.getMessage());
+            throw new BusinessException("Impossible de contacter Catalogue : " + e.getMessage());
         } catch (RuntimeException e) {
             restaurerStockPanier(decremented);
             throw e;
@@ -104,7 +108,7 @@ public class CommandeService {
     private void restaurerStockPanier(List<LignePanier> lignes) {
         for (LignePanier lp : lignes) {
             try {
-                produitClient.ajouterStock(lp.getProduitId(), lp.getQuantite());
+                produitClient.ajouterStock(lp.getProduitId(), lp.getQuantite(), catalogueInternalServiceKey);
             } catch (Exception ex) {
                 log.warn("Echec compensation stock pour produit {} : {}", lp.getProduitId(), ex.getMessage());
             }
@@ -189,7 +193,7 @@ public class CommandeService {
 
         for (LigneCommande lc : saved.getLignes()) {
             try {
-                produitClient.ajouterStock(lc.getProduitId(), lc.getQuantite());
+                produitClient.ajouterStock(lc.getProduitId(), lc.getQuantite(), catalogueInternalServiceKey);
             } catch (Exception e) {
                 log.warn("Impossible de restaurer le stock du produit {} apres annulation commande {} : {}",
                         lc.getProduitId(), id, e.getMessage());
@@ -201,19 +205,15 @@ public class CommandeService {
 
     @Transactional
     public void marquerPayee(Long orderId) {
-        commandeRepository.findById(orderId).ifPresent(c -> {
-            if (c.getStatut() == StatutCommande.CREEE) {
-                c.setStatut(StatutCommande.PAYEE);
-                Commande saved = commandeRepository.save(c);
-                eventPublisher.orderConfirmed(saved);
-            } else if (c.getStatut() == StatutCommande.PAYEE) {
-                // livraison-service peut déjà avoir passé la commande à PAYEE par HTTP
-                // avant que son événement RabbitMQ PaymentSucceeded arrive. Publier
-                // également dans ce cas pour déclencher Fidélité. Le consommateur est
-                // idempotent par commande et n'ajoutera pas les points deux fois.
-                eventPublisher.orderConfirmed(c);
-            }
-        });
+        // Mise à jour conditionnelle atomique : un événement paiement concurrent ne
+        // peut pas faire régresser une commande déjà passée à EXPEDIEE ou LIVREE.
+        commandeRepository.changerStatutSiActuel(orderId, StatutCommande.CREEE, StatutCommande.PAYEE);
+        commandeRepository.findById(orderId)
+                .filter(c -> c.getStatut() == StatutCommande.PAYEE
+                        || c.getStatut() == StatutCommande.EXPEDIEE
+                        || c.getStatut() == StatutCommande.LIVREE)
+                // Fidélité déduplique par commande, même si payment.succeeded est rejoué.
+                .ifPresent(eventPublisher::orderConfirmed);
     }
 
     @Transactional

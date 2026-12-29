@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
 @OpenAPIDefinition(
         info = @Info(
                 title = "Panier & Commande Service API",
-                description = "API REST pour la gestion du panier et des commandes (Keycloak OAuth2, Feign CatalogueAvis, RabbitMQ Livraison)",
+                description = "API REST pour la gestion du panier et des commandes (Keycloak OAuth2, Feign Catalogue, RabbitMQ Livraison)",
                 version = "1.0.0"
         ),
         security = {

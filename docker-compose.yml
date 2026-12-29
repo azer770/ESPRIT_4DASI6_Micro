@@ -1,4 +1,4 @@
-﻿name: ecommerce
+name: ecommerce
 
 services:
   mysql:
@@ -73,15 +73,16 @@ services:
       retries: 15
       start_period: 30s
 
-  catalogue-avis:
-    build: ./catalogue-avis/CatalogueAvis/CatalogueAvis
-    image: ecommerce/catalogue-avis
+  catalogue-service:
+    build: ./catalogue-avis/catalogue-service
+    image: ecommerce/catalogue-service
     environment:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
       SPRING_DATA_MONGODB_URI: mongodb://admin:admin123@mongodb:27017/catalogue_db?authSource=admin
       SPRING_RABBITMQ_HOST: rabbitmq
+      INTERNAL_SERVICE_KEY: ${ECOMMERCE_INTERNAL_SERVICE_KEY:?Définir ECOMMERCE_INTERNAL_SERVICE_KEY dans .env (voir README.md)}
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
     depends_on:
       mongodb: {condition: service_healthy}
@@ -120,14 +121,15 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/panier_commande_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
-      CATALOGUE_SERVICE_URL: http://catalogue-avis:8081/CatalogueAvis
+      CATALOGUE_SERVICE_URL: http://catalogue-service:8081/CatalogueService
+      CATALOGUE_INTERNAL_SERVICE_KEY: ${ECOMMERCE_INTERNAL_SERVICE_KEY:?Définir ECOMMERCE_INTERNAL_SERVICE_KEY dans .env (voir README.md)}
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
     ports: ["8082:8082"]
     depends_on:
       mysql: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
       eureka: {condition: service_healthy}
-      catalogue-avis: {condition: service_started}
+      catalogue-service: {condition: service_started}
     networks: [ecommerce]
 
   livraison:
@@ -224,7 +226,7 @@ services:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       EUREKA_URL: http://eureka:8761/eureka/
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
-      CATALOGUE_GATEWAY_URI: lb://CatalogueAvis
+      CATALOGUE_GATEWAY_URI: lb://catalogue-service
       AVIS_GATEWAY_URI: lb://AvisService
       PANIER_GATEWAY_URI: lb://panier-commande-service
       LIVRAISON_GATEWAY_URI: lb://livraison-service
@@ -235,7 +237,7 @@ services:
     ports: ["8888:8888"]
     depends_on:
       eureka: {condition: service_healthy}
-      catalogue-avis: {condition: service_started}
+      catalogue-service: {condition: service_started}
       avis-service: {condition: service_started}
       panier-commande: {condition: service_started}
       livraison: {condition: service_started}

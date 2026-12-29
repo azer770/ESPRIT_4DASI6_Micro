@@ -9,6 +9,7 @@ export default defineConfig({
     port: 4200,
     strictPort: true,
     proxy: {
+      "/CatalogueService": gateway,
       "/CatalogueAvis": gateway,
       "/api": gateway,
       "/ws": { target: gateway, ws: true },

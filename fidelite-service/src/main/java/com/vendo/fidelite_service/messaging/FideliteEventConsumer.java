@@ -45,11 +45,11 @@ public class FideliteEventConsumer {
                 event.statut(), event.customerId());
 
         if ("CONFIRMEE".equalsIgnoreCase(event.statut())) {
+            LoyaltyAccount account = getOrCreateAccountForUpdate(event.customerId());
             // Calcul des points : 1 point par TND dépensé.
             int points = calculerPoints(event.montantTotal());
             String description = "Points gagnés pour commande " + event.commandeId();
             if (transactionRepository.existsByOrderIdAndDescription(event.commandeId(), description)) return;
-            LoyaltyAccount account = getOrCreateAccount(event.customerId());
             enregistrerTransaction(
                     account,
                     TransactionType.EARN,
@@ -60,13 +60,13 @@ public class FideliteEventConsumer {
             log.info("[RabbitMQ] EARN {} points pour customer {}", points, event.customerId());
 
         } else if ("ANNULEE".equalsIgnoreCase(event.statut())) {
+            LoyaltyAccount account = accountRepository.findByCustomerIdForUpdate(event.customerId()).orElse(null);
+            if (account == null) return;
             int points = calculerPoints(event.montantTotal());
             String earnedDescription = "Points gagnés pour commande " + event.commandeId();
             String cancelledDescription = "Points annulés pour commande " + event.commandeId();
             if (!transactionRepository.existsByOrderIdAndDescription(event.commandeId(), earnedDescription)
                     || transactionRepository.existsByOrderIdAndDescription(event.commandeId(), cancelledDescription)) return;
-            LoyaltyAccount account = accountRepository.findByCustomerId(event.customerId()).orElse(null);
-            if (account == null) return;
             enregistrerTransaction(
                     account,
                     TransactionType.CANCEL,
@@ -83,13 +83,14 @@ public class FideliteEventConsumer {
     // -------------------------------------------------------
     @Transactional
     public void handleLivraisonEvent(LivraisonEvent event) {
-        if (event.statut() == null || !"LIVREE".equalsIgnoreCase(event.statut())) return;
+        if (event.statut() == null || !"LIVREE".equalsIgnoreCase(event.statut())
+                || event.orderId() == null || event.userId() == null) return;
         String orderId = String.valueOf(event.orderId());
         String description = "Points bonus livraison confirmée pour commande " + orderId;
+        LoyaltyAccount account = getOrCreateAccountForUpdate(event.userId());
         if (transactionRepository.existsByOrderIdAndDescription(orderId, description)) return;
         log.info("[RabbitMQ] Livraison confirmée pour customer {}", event.userId());
 
-        LoyaltyAccount account = getOrCreateAccount(event.userId());
         enregistrerTransaction(
                 account,
                 TransactionType.EARN,
@@ -109,8 +110,8 @@ public class FideliteEventConsumer {
      * Récupère le compte fidélité du client, ou en crée un si inexistant.
      * Utile quand un client passe commande sans avoir encore de compte fidélité.
      */
-    private LoyaltyAccount getOrCreateAccount(Long customerId) {
-        return accountRepository.findByCustomerId(customerId).orElseGet(() -> {
+    private LoyaltyAccount getOrCreateAccountForUpdate(Long customerId) {
+        return accountRepository.findByCustomerIdForUpdate(customerId).orElseGet(() -> {
             log.info("[RabbitMQ] Création automatique d'un compte fidélité pour customer {}", customerId);
             LoyaltyAccount newAccount = new LoyaltyAccount();
             newAccount.setCustomerId(customerId);
