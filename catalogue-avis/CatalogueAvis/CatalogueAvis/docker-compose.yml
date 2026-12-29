@@ -7,7 +7,8 @@ services:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
-      SPRING_DATA_MONGODB_URI: mongodb://admin:admin123@mongodb:27017/catalogue_avis_db?authSource=admin
+      SPRING_DATA_MONGODB_URI: mongodb://admin:admin123@mongodb:27017/catalogue_db?authSource=admin
+      SPRING_RABBITMQ_HOST: rabbitmq
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
     ports:
       - "8081:8081"

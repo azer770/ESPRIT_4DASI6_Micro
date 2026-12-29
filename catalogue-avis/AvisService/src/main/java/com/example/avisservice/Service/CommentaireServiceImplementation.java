@@ -1,7 +1,7 @@
-package com.example.catalogueavis.Service;
+package com.example.avisservice.Service;
 
-import com.example.catalogueavis.Entities.*;
-import com.example.catalogueavis.Repositories.*;
+import com.example.avisservice.Entities.*;
+import com.example.avisservice.Repositories.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,7 +14,7 @@ import java.util.List;
 @Service
 public class CommentaireServiceImplementation implements ICommentaireService {
     private final CommentaireRepository commentaireRepository;
-    private final ProduitRepository produitRepository;
+    private final VerificationProduit verificationProduit;
 
     private Commentaire getById(String id) {
         return commentaireRepository.findById(id)
@@ -23,9 +23,7 @@ public class CommentaireServiceImplementation implements ICommentaireService {
 
     @Override
     public Commentaire addCommentaireToProduit(Commentaire commentaire, String idProduit) {
-        if (!produitRepository.existsById(idProduit)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Produit introuvable : " + idProduit);
-        }
+        verificationProduit.verifierExistence(idProduit);   // S1
         commentaire.setIdCommentaire(null);
         commentaire.setProduitId(idProduit);
         commentaire.setDateCommentaire(LocalDateTime.now());

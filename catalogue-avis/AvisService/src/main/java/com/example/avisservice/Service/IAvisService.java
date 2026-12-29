@@ -1,6 +1,6 @@
-package com.example.catalogueavis.Service;
+package com.example.avisservice.Service;
 
-import com.example.catalogueavis.Entities.Avis;
+import com.example.avisservice.Entities.Avis;
 
 import java.util.List;
 

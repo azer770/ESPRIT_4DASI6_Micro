@@ -26,4 +26,6 @@ public class Produit {
     LocalDateTime dateCreation;
     String categorieId;   // Categorie 1 --- 0..* Produit
     Long vendeurId;
+    Double noteMoyenne;
+    Integer nombreAvis;
 }

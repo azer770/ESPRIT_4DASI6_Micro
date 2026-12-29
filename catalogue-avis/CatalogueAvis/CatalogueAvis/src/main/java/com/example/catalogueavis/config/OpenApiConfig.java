@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @OpenAPIDefinition(
-        info = @Info(title = "Catalogue & Avis API", version = "1.0.0"),
+        info = @Info(title = "Catalogue API", version = "1.0.0"),
         servers = @Server(url = "http://localhost:8888/CatalogueAvis"),
         security = {
                 @SecurityRequirement(name = "keycloak"),

@@ -1,10 +1,10 @@
-package com.example.catalogueavis.Repositories;
+package com.example.avisservice.Repositories;
 
-import com.example.catalogueavis.Entities.Commentaire;
+import com.example.avisservice.Entities.Commentaire;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
-import com.example.catalogueavis.Entities.StatutCommentaire;
+import com.example.avisservice.Entities.StatutCommentaire;
 import java.util.List;
 
 @Repository

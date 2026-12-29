@@ -32,11 +32,9 @@ public class SecurityConfig {
                                 "/produit/afficher*",
                                 "/produit/afficher*/**",
                                 "/produit/rechercherProduit",
+                                "/produit/detail/**",
                                 "/categorie/afficher*",
                                 "/categorie/afficher*/**",
-                                "/avis/afficher*/**",
-                                "/avis/moyenneNotes/**",
-                                "/commentaire/afficher*/**",
                                 "/imageProduit/afficher*/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.PUT, "/produit/ajouterStock/**").authenticated()

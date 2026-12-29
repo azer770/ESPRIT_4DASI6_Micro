@@ -2,6 +2,8 @@ package com.example.catalogueavis.Controllers;
 
 import com.example.catalogueavis.Entities.Produit;
 import com.example.catalogueavis.Service.IProduitService;
+import com.example.catalogueavis.Service.ProduitDetail;
+import com.example.catalogueavis.Service.ProduitDetailService;
 import com.example.catalogueavis.security.KeycloakJwtUtils;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -16,6 +18,12 @@ import java.util.List;
 public class ProduitRestController {
 
     private final IProduitService produitService;
+    private final ProduitDetailService produitDetailService;
+
+    @GetMapping("/detail/{idProduit}")
+    ProduitDetail detail(@PathVariable("idProduit") String id) {
+        return produitDetailService.detail(id);
+    }
 
     @PostMapping("/ajouterProduit")
     Produit ajouterProduit(@RequestBody Produit produit, Authentication authentication) {

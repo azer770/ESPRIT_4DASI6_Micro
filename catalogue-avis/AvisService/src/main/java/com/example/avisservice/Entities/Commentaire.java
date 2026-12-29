@@ -1,4 +1,4 @@
-package com.example.catalogueavis.Entities;
+package com.example.avisservice.Entities;
 
 import java.time.LocalDateTime;
 import lombok.*;

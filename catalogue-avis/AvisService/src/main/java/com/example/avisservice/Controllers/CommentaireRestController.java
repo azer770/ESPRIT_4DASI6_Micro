@@ -1,9 +1,9 @@
-package com.example.catalogueavis.Controllers;
+package com.example.avisservice.Controllers;
 
-import com.example.catalogueavis.Entities.Commentaire;
-import com.example.catalogueavis.Entities.StatutCommentaire;
-import com.example.catalogueavis.Service.ICommentaireService;
-import com.example.catalogueavis.security.KeycloakJwtUtils;
+import com.example.avisservice.Entities.Commentaire;
+import com.example.avisservice.Entities.StatutCommentaire;
+import com.example.avisservice.Service.ICommentaireService;
+import com.example.avisservice.security.KeycloakJwtUtils;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;

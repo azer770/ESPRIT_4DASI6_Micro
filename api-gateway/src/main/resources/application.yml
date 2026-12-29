@@ -29,6 +29,11 @@ spring:
           predicates:
             - Path=/CatalogueAvis/**
 
+        - id: avis-service
+          uri: ${AVIS_GATEWAY_URI:lb://AvisService}
+          predicates:
+            - Path=/AvisService/**
+
         - id: panier-commande-service
           uri: ${PANIER_GATEWAY_URI:lb://panier-commande-service}
           predicates:

@@ -1,7 +1,8 @@
-package com.example.catalogueavis.Service;
+package com.example.avisservice.Service;
 
-import com.example.catalogueavis.Entities.*;
-import com.example.catalogueavis.Repositories.*;
+import com.example.avisservice.Entities.*;
+import com.example.avisservice.Repositories.*;
+import com.example.avisservice.messaging.ReviewEventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,20 +15,21 @@ import java.util.List;
 @Service
 public class AvisServiceImplementation implements IAvisService {
     private final AvisRepository avisRepository;
-    private final ProduitRepository produitRepository;
+    private final VerificationProduit verificationProduit;
+    private final ReviewEventPublisher reviewEventPublisher;
 
     @Override
     public Avis addAvisToProduit(Avis avis, String idProduit) {
-        if (!produitRepository.existsById(idProduit)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Produit introuvable : " + idProduit);
-        }
+        verificationProduit.verifierExistence(idProduit);   // S1
         if (avis.getNote() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La note est obligatoire (UN..CINQ)");
         }
         avis.setIdAvis(null);
         avis.setProduitId(idProduit);
         avis.setDateAvis(LocalDateTime.now());
-        return avisRepository.save(avis);
+        Avis enregistre = avisRepository.save(avis);
+        publierStatistiques(idProduit);   // A2
+        return enregistre;
     }
 
     @Override
@@ -48,6 +50,12 @@ public class AvisServiceImplementation implements IAvisService {
         Avis avis = avisRepository.findById(idAvis)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Avis introuvable : " + idAvis));
         avisRepository.deleteById(idAvis);
+        publierStatistiques(avis.getProduitId());   // A2
         return avis;
+    }
+
+    private void publierStatistiques(String idProduit) {
+        reviewEventPublisher.reviewChanged(idProduit, getMoyenneNotes(idProduit),
+                avisRepository.findByProduitId(idProduit).size());
     }
 }

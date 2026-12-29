@@ -2,6 +2,7 @@ package com.example.catalogueavis.Service;
 
 import com.example.catalogueavis.Entities.*;
 import com.example.catalogueavis.Repositories.*;
+import com.example.catalogueavis.messaging.ProductEventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,8 +17,7 @@ public class ProduitServiceImplementation implements IProduitService {
     private final ProduitRepository produitRepository;
     private final CategorieRepository categorieRepository;
     private final ImageProduitRepository imageProduitRepository;
-    private final CommentaireRepository commentaireRepository;
-    private final AvisRepository avisRepository;
+    private final ProductEventPublisher productEventPublisher;
 
     private void verifierCategorie(String categorieId) {
         if (categorieId != null && !categorieRepository.existsById(categorieId)) {
@@ -31,6 +31,8 @@ public class ProduitServiceImplementation implements IProduitService {
         verifierNomUnique(produit, null);
         produit.setIdProduit(null);
         produit.setDateCreation(LocalDateTime.now());
+        produit.setNoteMoyenne(0.0);
+        produit.setNombreAvis(0);
         return produitRepository.save(produit);
     }
 
@@ -72,6 +74,8 @@ public class ProduitServiceImplementation implements IProduitService {
         verifierNomUnique(produit, id);
         produit.setIdProduit(id);
         produit.setDateCreation(existant.getDateCreation());
+        produit.setNoteMoyenne(existant.getNoteMoyenne());
+        produit.setNombreAvis(existant.getNombreAvis());
         return produitRepository.save(produit);
     }
 
@@ -80,9 +84,8 @@ public class ProduitServiceImplementation implements IProduitService {
         Produit produit = getProduitById(id);
         // suppression en cascade des éléments liés
         imageProduitRepository.deleteByProduitId(id);
-        commentaireRepository.deleteByProduitId(id);
-        avisRepository.deleteByProduitId(id);
         produitRepository.deleteById(id);
+        productEventPublisher.productDeleted(id);
         return produit;
     }
 
