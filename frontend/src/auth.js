@@ -7,6 +7,7 @@ const keycloak = new Keycloak({
 });
 
 let ready = null;
+const loginAfterLogoutKey = "vendo-login-after-logout";
 
 export function initAuth() {
   if (!ready) {
@@ -14,6 +15,14 @@ export function initAuth() {
       onLoad: "check-sso",
       pkceMethod: "S256",
       checkLoginIframe: false,
+    }).then(async (authenticated) => {
+      if (sessionStorage.getItem(loginAfterLogoutKey) === "true") {
+        sessionStorage.removeItem(loginAfterLogoutKey);
+        if (!authenticated) {
+          await keycloak.login({ prompt: "login", redirectUri: window.location.origin });
+        }
+      }
+      return authenticated;
     });
   }
   return ready;
@@ -24,7 +33,11 @@ export function login() {
 }
 
 export function logout() {
-  return keycloak.logout({ redirectUri: window.location.origin });
+  sessionStorage.setItem(loginAfterLogoutKey, "true");
+  return keycloak.logout({ redirectUri: window.location.origin }).catch((error) => {
+    sessionStorage.removeItem(loginAfterLogoutKey);
+    throw error;
+  });
 }
 
 export function isAuthenticated() {

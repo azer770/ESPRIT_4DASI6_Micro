@@ -10,7 +10,7 @@ const PAGES = {
   fidelite: { id: "fidelite", label: "Fidélité" },
   livraisons: { id: "livraisons", label: "Gestion expéditions" },
   reclamations: { id: "reclamations", label: "Réclamations" },
-  messagerie: { id: "messagerie", label: "Messagerie" },
+  messagerie: { id: "messagerie", label: "Conversations" },
 };
 
 const emptyAdresse = { rue: "", ville: "", codePostal: "", telephone: "" };
@@ -50,7 +50,7 @@ export default function App() {
   const visiblePages = !user
     ? [PAGES.catalogue]
     : [
-        ...((isClient || isSeller || roles.has("ADMIN")) ? [PAGES.catalogue] : []),
+        ...((isClient || isSeller) ? [PAGES.catalogue] : []),
         ...(isSeller ? [PAGES.caisse] : []),
         ...(isClient ? [PAGES.panier, PAGES.commandes] : []),
         ...(isClient ? [PAGES.fidelite] : []),
@@ -69,7 +69,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className="app-sidebar">
-        <div className="sidebar-brand"><h1>Vendo</h1></div>
+        <div className="sidebar-brand"><span className="brand-mark" aria-hidden="true">V</span><div><h1>Vendo</h1><span className="brand-subtitle">Votre espace e-commerce</span></div></div>
         <nav className="sidebar-nav" aria-label="Navigation principale">
           {visiblePages.map((item) => (
             <button key={item.id} className={`ghost sidebar-link ${page === item.id ? "active" : ""}`} aria-current={page === item.id ? "page" : undefined} onClick={() => setPage(item.id)}>
@@ -78,15 +78,16 @@ export default function App() {
           ))}
         </nav>
         <div className="sidebar-account">
-          {user ? <><span className="sidebar-username">{user.username}</span><button className="ghost sidebar-link" onClick={logout}>Déconnexion</button></> : <button className="sidebar-link" onClick={login}>Connexion</button>}
+          {user ? <><div className="sidebar-profile"><span className="profile-avatar" aria-hidden="true">{user.username?.charAt(0).toUpperCase()}</span><div><span className="sidebar-username">{user.username}</span><small>{isClient ? "Client" : isSeller ? "Vendeur" : roles.has("ADMIN") ? "Administrateur" : "Support"}</small></div></div><button className="ghost sidebar-link" onClick={logout}>Déconnexion</button></> : <button className="sidebar-link" onClick={login}>Connexion</button>}
         </div>
       </aside>
       <div className="app-main">
         <main className="stack">
         {error && <div className="error">{error}</div>}
-        {page === "catalogue" && (
+        {page === "catalogue" && visiblePages.some((item) => item.id === "catalogue") && (
           <Catalogue
             user={user}
+            canShop={!user || isClient}
             canSell={isSeller}
             onError={setError}
             onAdded={() => setPage("panier")}
@@ -186,10 +187,26 @@ function Reclamations({ user, isStaff, onError, onNavigate }) {
     finally { setBusy(false); }
   }
 
+  function staffAgentRef() {
+    return user?.userId != null ? String(user.userId) : user?.username;
+  }
+
+  function hasNumericAgent(value) {
+    return /^(?:support)?\d+$/i.test(String(value || "").trim());
+  }
+
+  function formatAssignedAgent(assignedAgent) {
+    if (!assignedAgent) return " · En attente d'affectation";
+    if (user?.userId != null && String(assignedAgent).trim() === String(user.userId)) {
+      return ` · Agent ${user.username}`;
+    }
+    return ` · Agent ${assignedAgent}`;
+  }
+
   async function takeOwnership(item) {
     setBusy(true);
     try {
-      await api.assignerReclamation(item.id, user.username);
+      await api.assignerReclamation(item.id, staffAgentRef());
       setNotice(`Réclamation ${item.reference} prise en charge. La conversation support est en cours d'ouverture.`);
       await load();
     } catch (err) { onError(readableError(err)); }
@@ -200,7 +217,8 @@ function Reclamations({ user, isStaff, onError, onNavigate }) {
     setBusy(true);
     try {
       await api.changerStatutReclamation(item.id, {
-        status, assignedAgent: item.assignedAgent || (isStaff ? user.username : null),
+        status,
+        assignedAgent: hasNumericAgent(item.assignedAgent) ? item.assignedAgent : (isStaff ? staffAgentRef() : item.assignedAgent),
         resolutionNote: resolutionNotes[item.id] ?? item.resolutionNote ?? "",
       });
       setNotice(`Statut de ${item.reference} mis à jour.`);
@@ -228,11 +246,15 @@ function Reclamations({ user, isStaff, onError, onNavigate }) {
         <article className="card claim-card" key={item.id}>
           <div className="delivery-card-head"><div><p className="eyebrow">{item.reference}{item.orderId ? ` · COMMANDE #${item.orderId}` : ""}</p><h3>{item.subject}</h3></div><span className={`badge ${item.status === "RESOLVED" || item.status === "CLOSED" ? "success" : ""}`}>{item.status}</span></div>
           <p className="claim-description">{item.description}</p>
-          <p className="empty">Priorité {item.priority} · {item.category?.name || "Sans catégorie"}{item.assignedAgent ? ` · Agent ${item.assignedAgent}` : " · En attente d'affectation"}</p>
+          <p className="empty">Priorité {item.priority} · {item.category?.name || "Sans catégorie"}{formatAssignedAgent(item.assignedAgent)}</p>
           {item.resolutionNote && <p><strong>Réponse du support :</strong> {item.resolutionNote}</p>}
           <div className="row">
-            {isStaff && !item.assignedAgent && item.status !== "CLOSED" && <button disabled={busy} onClick={() => takeOwnership(item)}>Prendre en charge</button>}
-            <button className="ghost" onClick={() => onNavigate("messagerie")}>Ouvrir la messagerie</button>
+            {isStaff && item.status !== "CLOSED" && (!item.assignedAgent || !hasNumericAgent(item.assignedAgent)) && (
+              <button disabled={busy} onClick={() => takeOwnership(item)}>
+                {item.assignedAgent ? "Ouvrir la conversation support" : "Prendre en charge"}
+              </button>
+            )}
+            <button className="ghost" onClick={() => onNavigate("messagerie")}>Voir les conversations</button>
             {isStaff && <><select aria-label={`Statut ${item.reference}`} value={item.status} onChange={(event) => updateStatus(item, event.target.value)} disabled={busy}>
               <option value="OPEN">Ouverte</option><option value="IN_PROGRESS">En cours</option><option value="WAITING_CUSTOMER">Attente client</option><option value="RESOLVED">Résolue</option><option value="REJECTED">Rejetée</option><option value="CLOSED">Clôturée</option>
             </select><input aria-label="Note de résolution" maxLength="2000" placeholder="Note de résolution" value={resolutionNotes[item.id] ?? item.resolutionNote ?? ""} onChange={(event) => setResolutionNotes({ ...resolutionNotes, [item.id]: event.target.value })} /></>}
@@ -250,19 +272,22 @@ function Messagerie({ user, isStaff, onError }) {
   const [contenu, setContenu] = useState("");
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [conversationError, setConversationError] = useState("");
 
   async function loadConversations() {
     setLoading(true);
     try {
       const result = await api.conversations();
       setConversations(result || []);
+      setConversationError("");
       onError("");
       if (selected) {
         const updated = (result || []).find((item) => item.id === selected.id);
         if (updated) setSelected(updated);
+        else { setSelected(null); setMessages([]); }
       }
     } catch (err) {
-      onError(readableError(err));
+      setConversationError("Impossible de charger les conversations. Vérifiez la connexion et réessayez.");
     } finally {
       setLoading(false);
     }
@@ -318,7 +343,7 @@ function Messagerie({ user, isStaff, onError }) {
       <div className="delivery-heading">
         <div>
           <p className="eyebrow">{isStaff ? "ESPACE SUPPORT" : "AIDE CLIENT"}</p>
-          <h2>{isStaff ? "Messagerie client" : "Conversation avec le support"}</h2>
+          <h2>{isStaff ? "Conversations clients" : "Mes conversations"}</h2>
           <p className="empty">{isStaff ? "Répondez aux conversations ouvertes depuis les réclamations." : "Échangez avec le support au sujet de votre demande."}</p>
         </div>
         <button className="ghost" onClick={() => { loadConversations(); if (selected) loadMessages(selected.id, true); }} disabled={loading}>
@@ -328,7 +353,7 @@ function Messagerie({ user, isStaff, onError }) {
       <div className="messaging-layout">
         <aside className="card conversation-list">
           <div className="conversation-list-heading"><h3>Conversations</h3><span>{conversations.length}</span></div>
-          {!conversations.length ? <p className="empty">Aucune conversation ne vous est affectée.</p> : conversations.map((conversation) => {
+          {conversationError ? <div className="conversation-feedback" role="alert"><p>{conversationError}</p><button className="ghost" onClick={loadConversations} disabled={loading}>Réessayer</button></div> : loading && !conversations.length ? <p className="empty">Chargement des conversations…</p> : !conversations.length ? <p className="empty">{isStaff ? "Aucune conversation ne vous est affectée." : "Vos échanges avec le support apparaîtront ici."}</p> : conversations.map((conversation) => {
             const client = conversation.participants?.find((participant) => Number(participant.userId) !== Number(user.userId));
             return (
               <button key={conversation.id} className={`conversation-item ${selected?.id === conversation.id ? "selected" : ""}`} onClick={() => openConversation(conversation)}>
@@ -340,7 +365,7 @@ function Messagerie({ user, isStaff, onError }) {
           })}
         </aside>
         <section className="card conversation-panel">
-          {!selected ? <div className="conversation-placeholder"><strong>Sélectionnez une conversation</strong><p>Les conversations affectées au compte Support apparaîtront ici.</p></div> : (
+          {!selected ? <div className="conversation-placeholder"><strong>Sélectionnez une conversation</strong><p>{isStaff ? "Choisissez une conversation pour répondre au client." : "Choisissez une conversation pour consulter vos échanges."}</p></div> : (
             <>
               <header className="conversation-header">
                 <div><p className="eyebrow">{selected.type === "SUPPORT" ? "DEMANDE DE SUPPORT" : "CONVERSATION PRODUIT"}</p><h3>{selected.type === "SUPPORT" ? `Ticket #${selected.ticketId ?? "—"}` : `Produit ${selected.productId || "—"}`}</h3></div>
@@ -353,7 +378,7 @@ function Messagerie({ user, isStaff, onError }) {
                 })}
               </div>
               <form className="message-compose" onSubmit={sendMessage}>
-                <textarea required maxLength="2000" rows="3" placeholder={selected.active ? "Écrire une réponse…" : "Cette conversation est fermée"} value={contenu} onChange={(event) => setContenu(event.target.value)} disabled={!selected.active || sending} />
+                <textarea required aria-label="Votre message" maxLength="2000" rows="3" placeholder={selected.active ? "Écrire une réponse…" : "Cette conversation est fermée"} value={contenu} onChange={(event) => setContenu(event.target.value)} disabled={!selected.active || sending} />
                 <button type="submit" disabled={!selected.active || sending || !contenu.trim()}>{sending ? "Envoi…" : "Envoyer"}</button>
               </form>
             </>
@@ -390,7 +415,8 @@ function Livraisons({ user, canShop, canManage, onError, onNavigate }) {
   const [paymentLinks, setPaymentLinks] = useState({});
   const [transporteurs, setTransporteurs] = useState([]);
   const [transporteurForm, setTransporteurForm] = useState({ nom: "", telephone: "", tarifBase: "" });
-  const [orderLookup, setOrderLookup] = useState("");
+  const [staffOrders, setStaffOrders] = useState([]);
+  const [staffLoading, setStaffLoading] = useState(false);
   const [managedDelivery, setManagedDelivery] = useState(null);
   const [dispatch, setDispatch] = useState({ transporteurId: "", poids: "1" });
   const [commentaire, setCommentaire] = useState("");
@@ -423,12 +449,34 @@ function Livraisons({ user, canShop, canManage, onError, onNavigate }) {
     }
   }
 
+  async function loadStaffOrders() {
+    setStaffLoading(true);
+    try {
+      const commandes = await api.toutesCommandes();
+      const active = commandes.filter((commande) => !["LIVREE", "ANNULEE"].includes(commande.statut));
+      const details = await Promise.all(active.map(async (commande) => {
+        try {
+          return { ...commande, livraison: await api.livraisonCommande(commande.id) };
+        } catch (err) {
+          if (err.status === 404) return { ...commande, livraison: null };
+          return { ...commande, deliveryError: readableError(err) };
+        }
+      }));
+      setStaffOrders(details.filter((commande) => !["LIVREE", "ANNULEE"].includes(commande.livraison?.statut)));
+      onError("");
+    } catch (err) {
+      onError(readableError(err));
+    } finally {
+      setStaffLoading(false);
+    }
+  }
+
   useEffect(() => {
     if (canShop) loadCustomerOrders();
   }, [user, canShop]);
 
   useEffect(() => {
-    if (canManage) loadTransporteurs();
+    if (canManage) { loadTransporteurs(); loadStaffOrders(); }
   }, [canManage]);
 
   async function payer(commande, selectedMode) {
@@ -479,23 +527,17 @@ function Livraisons({ user, canShop, canManage, onError, onNavigate }) {
     }
   }
 
-  async function findDelivery(event) {
-    event.preventDefault();
-    setManagedDelivery(null);
-    try {
-      const delivery = await api.livraisonCommande(orderLookup.trim());
-      setManagedDelivery(delivery);
-      setDispatch({ transporteurId: delivery.transporteur?.id || "", poids: delivery.poids || "1" });
-      onError("");
-    } catch (err) {
-      onError(readableError(err));
-    }
+  function selectDelivery(delivery) {
+    setManagedDelivery(delivery);
+    setDispatch({ transporteurId: delivery.transporteur?.id || "", poids: delivery.poids || "1" });
+    setCommentaire("");
   }
 
   async function refreshManaged() {
     if (!managedDelivery) return;
     try {
       setManagedDelivery(await api.livraisonCommande(managedDelivery.orderId));
+      await loadStaffOrders();
     } catch (err) {
       onError(readableError(err));
     }
@@ -591,11 +633,14 @@ function Livraisons({ user, canShop, canManage, onError, onNavigate }) {
 
       {canManage && (
         <section className="card stack staff-panel">
-          <div><p className="eyebrow">ESPACE OPÉRATIONS</p><h2>Gestion des expéditions</h2><p className="empty">Rechercher une livraison par numéro de commande, l’expédier puis suivre ses transitions.</p></div>
-          <form className="row" onSubmit={findDelivery}>
-            <input required type="number" min="1" aria-label="Numéro de commande" placeholder="Numéro de commande" value={orderLookup} onChange={(event) => setOrderLookup(event.target.value)} />
-            <button type="submit">Rechercher la livraison</button>
-          </form>
+          <div className="delivery-card-head"><div><p className="eyebrow">ESPACE OPÉRATIONS</p><h2>Commandes à traiter</h2><p className="empty">Commandes en attente de paiement ou livraisons en cours.</p></div><button className="ghost" type="button" onClick={loadStaffOrders} disabled={staffLoading}>{staffLoading ? "Chargement…" : "Actualiser"}</button></div>
+          {staffLoading && !staffOrders.length ? <p className="empty">Chargement des commandes…</p> : !staffOrders.length ? <p className="empty">Aucune commande à traiter.</p> : <div className="stack">{staffOrders.map((commande) => (
+            <article className="delivery-result stack" key={commande.id}>
+              <div className="delivery-card-head"><strong>Commande #{commande.id} · {Number(commande.montantTotal).toFixed(2)} TND</strong><span className="badge">{commande.livraison ? livraisonStatusLabels[commande.livraison.statut] || commande.livraison.statut : commande.statut}</span></div>
+              <p>Client #{commande.userId}{commande.adresse && ` · ${[commande.adresse.rue, commande.adresse.codePostal, commande.adresse.ville].filter(Boolean).join(" ")}`}</p>
+              {commande.deliveryError ? <p role="alert">Livraison indisponible : {commande.deliveryError}</p> : commande.livraison ? <div><button type="button" onClick={() => selectDelivery(commande.livraison)}>Gérer la livraison</button></div> : <p>Livraison non créée. Le paiement est attendu.</p>}
+            </article>
+          ))}</div>}
           <form className="row transporteur-form" onSubmit={async (event) => {
             event.preventDefault();
             try {
@@ -655,11 +700,14 @@ function Livraisons({ user, canShop, canManage, onError, onNavigate }) {
   );
 }
 
-function Catalogue({ user, canSell, onError, onAdded }) {
+function Catalogue({ user, canShop, canSell, onError, onAdded }) {
   const [produits, setProduits] = useState([]);
   const [images, setImages] = useState({});
   const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [query, setQuery] = useState("");
+  const [cartQuantities, setCartQuantities] = useState({});
+  const [busyStockId, setBusyStockId] = useState(null);
   const [photo, setPhoto] = useState(null);
   const [categorie, setCategorie] = useState({ nom: "", description: "" });
   const [produit, setProduit] = useState({
@@ -698,53 +746,255 @@ function Catalogue({ user, canSell, onError, onAdded }) {
     load();
   }, []);
 
-  async function addToCart(id) {
+  function getCartQty(item) {
+    const max = Math.max(1, Number(item.quantiteStock || 1));
+    const current = Number(cartQuantities[item.idProduit] || 1);
+    return Math.min(max, Math.max(1, current));
+  }
+
+  function changeCartQty(item, delta) {
+    const max = Math.max(1, Number(item.quantiteStock || 1));
+    setCartQuantities((prev) => {
+      const current = Number(prev[item.idProduit] || 1);
+      const next = Math.min(max, Math.max(1, current + delta));
+      return { ...prev, [item.idProduit]: next };
+    });
+  }
+
+  async function addToCart(item) {
     if (!user) {
       login();
       return;
     }
+    if (!canShop) {
+      onError("Seul un compte Client peut ajouter des articles au panier.");
+      return;
+    }
+    const qty = getCartQty(item);
     try {
-      await api.ajouterAuPanier(id, 1);
+      await api.ajouterAuPanier(item.idProduit, qty);
       onAdded();
     } catch (err) {
       onError(err.message);
     }
   }
 
-  const produitsAffiches = produitsSansDoublons(produits).filter((item) => Number(item.quantiteStock || 0) > 0);
+  async function adjustStock(item, delta) {
+    if (delta < 0 && Number(item.quantiteStock || 0) <= 0) return;
+    setBusyStockId(item.idProduit);
+    try {
+      const updated = await api.ajouterStock(item.idProduit, delta);
+      setProduits((prev) =>
+        prev.map((current) =>
+          current.idProduit === item.idProduit
+            ? { ...current, quantiteStock: updated?.quantiteStock ?? Math.max(0, Number(current.quantiteStock || 0) + delta) }
+            : current
+        )
+      );
+      onError("");
+    } catch (err) {
+      onError(readableError(err));
+    } finally {
+      setBusyStockId(null);
+    }
+  }
+
+  const produitsAffiches = produitsSansDoublons(produits).filter(
+    (item) => canSell || Number(item.quantiteStock || 0) > 0
+  );
+
+  const categoryById = new Map(categories.map((cat) => [String(cat.idCategorie), cat]));
+
+  const sectionsMap = new Map();
+  for (const cat of categories) {
+    sectionsMap.set(String(cat.idCategorie), {
+      id: String(cat.idCategorie),
+      nom: cat.nom,
+      description: cat.description || "",
+      items: [],
+    });
+  }
+  for (const item of produitsAffiches) {
+    const key = item.categorieId != null && categoryById.has(String(item.categorieId))
+      ? String(item.categorieId)
+      : "__autres__";
+    if (!sectionsMap.has(key)) {
+      sectionsMap.set(key, {
+        id: key,
+        nom: "Autres",
+        description: "",
+        items: [],
+      });
+    }
+    sectionsMap.get(key).items.push(item);
+  }
+
+  const allSections = [...sectionsMap.values()].filter((section) => section.items.length > 0);
+  const visibleSections = selectedCategory === "ALL"
+    ? allSections
+    : allSections.filter((section) => section.id === selectedCategory);
+
+  useEffect(() => {
+    if (selectedCategory !== "ALL" && !allSections.some((section) => section.id === selectedCategory)) {
+      setSelectedCategory("ALL");
+    }
+  }, [produits, categories, selectedCategory]);
 
   return (
     <>
+      <div className="catalogue-heading"><div><p className="eyebrow">DÉCOUVRIR</p><h2>Catalogue</h2><p>Parcourez les articles disponibles.</p></div></div>
       <form
-        className="row"
+        className="row catalogue-search"
         onSubmit={(event) => {
           event.preventDefault();
           load(query.trim());
         }}
       >
         <input
+          aria-label="Rechercher un produit"
           placeholder="Rechercher un produit"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         <button type="submit">Rechercher</button>
+        {query.trim() && (
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              setQuery("");
+              load("");
+            }}
+          >
+            Réinitialiser
+          </button>
+        )}
       </form>
 
-      {produitsAffiches.length === 0 ? (
-        <p className="empty">Aucun produit pour le moment. Un vendeur peut en ajouter ci-dessous.</p>
-      ) : (
-        <section className="grid">
-          {produitsAffiches.map((item) => (
-            <article className="card stack" key={item.idProduit}>
-              {images[item.idProduit] && <img className="product-photo" src={images[item.idProduit]} alt={item.nom} loading="lazy" />}
-              <strong>{item.nom}</strong>
-              <span>{item.description}</span>
-              <span className="price">{Number(item.prix).toFixed(2)} TND</span>
-              <span>Stock : {item.quantiteStock}</span>
-              <button onClick={() => addToCart(item.idProduit)}>Ajouter au panier</button>
-            </article>
+      {allSections.length > 0 && (
+        <nav className="category-filter" aria-label="Filtrer par catégorie">
+          <button
+            type="button"
+            className={`category-pill ${selectedCategory === "ALL" ? "active" : ""}`}
+            onClick={() => setSelectedCategory("ALL")}
+          >
+            Toutes <span>({produitsAffiches.length})</span>
+          </button>
+          {allSections.map((section) => (
+            <button
+              key={section.id}
+              type="button"
+              className={`category-pill ${selectedCategory === section.id ? "active" : ""}`}
+              onClick={() => setSelectedCategory(section.id)}
+            >
+              {section.nom} <span>({section.items.length})</span>
+            </button>
           ))}
-        </section>
+        </nav>
+      )}
+
+      {visibleSections.length === 0 ? (
+        <p className="empty">
+          Aucun produit pour le moment.{canSell ? " Vous pouvez en ajouter ci-dessous." : ""}
+        </p>
+      ) : (
+        <div className="stack category-sections">
+          {visibleSections.map((section) => (
+            <section className="stack category-section" key={section.id}>
+              <div className="category-heading">
+                <div>
+                  <h2>{section.nom}</h2>
+                  {section.description && <p className="empty">{section.description}</p>}
+                </div>
+                <span className="badge category-count">
+                  {section.items.length} article{section.items.length > 1 ? "s" : ""}
+                </span>
+              </div>
+
+              <div className="grid">
+                {section.items.map((item) => {
+                  const stock = Number(item.quantiteStock || 0);
+                  const isOwner = canSell && item.vendeurId != null && Number(item.vendeurId) === Number(user?.userId);
+                  const cartQty = getCartQty(item);
+                  const isBusy = busyStockId === item.idProduit;
+
+                  return (
+                    <article className="card stack product-card" key={item.idProduit}>
+                      {images[item.idProduit] && (
+                        <img className="product-photo" src={images[item.idProduit]} alt={item.nom} loading="lazy" />
+                      )}
+                      <div className="product-card-meta">
+                        <span className="product-category-tag">{section.nom}</span>
+                        {stock === 0 && <span className="badge duplicate-badge">Rupture</span>}
+                      </div>
+                      <strong>{item.nom}</strong>
+                      <span className="product-desc">{item.description}</span>
+                      <span className="price">{Number(item.prix).toFixed(2)} TND</span>
+
+                      {isOwner ? (
+                        <div className="qty-control-row">
+                          <span className="qty-label">Stock</span>
+                          <div className="qty-stepper" aria-label={`Ajuster le stock de ${item.nom}`}>
+                            <button
+                              type="button"
+                              className="ghost qty-btn"
+                              aria-label={`Diminuer le stock de ${item.nom}`}
+                              disabled={isBusy || stock <= 0}
+                              onClick={() => adjustStock(item, -1)}
+                            >
+                              −
+                            </button>
+                            <strong className="qty-value">{stock}</strong>
+                            <button
+                              type="button"
+                              className="qty-btn"
+                              aria-label={`Augmenter le stock de ${item.nom}`}
+                              disabled={isBusy}
+                              onClick={() => adjustStock(item, 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <span>Stock : {stock}</span>
+                      )}
+
+                      {canShop && (
+                        <div className="cart-add-row">
+                          <div className="qty-stepper" aria-label={`Quantité pour ${item.nom}`}>
+                            <button
+                              type="button"
+                              className="ghost qty-btn"
+                              aria-label={`Réduire la quantité de ${item.nom}`}
+                              disabled={cartQty <= 1}
+                              onClick={() => changeCartQty(item, -1)}
+                            >
+                              −
+                            </button>
+                            <strong className="qty-value">{cartQty}</strong>
+                            <button
+                              type="button"
+                              className="ghost qty-btn"
+                              aria-label={`Augmenter la quantité de ${item.nom}`}
+                              disabled={cartQty >= stock}
+                              onClick={() => changeCartQty(item, 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                          <button className="cart-add-btn" onClick={() => addToCart(item)}>
+                            Ajouter au panier
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
       )}
 
       {canSell && (

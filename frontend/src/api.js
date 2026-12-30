@@ -57,6 +57,7 @@ export const api = {
     }),
   retirerLigne: (ligneId) => request(`/api/panier/me/lignes/${ligneId}`, { method: "DELETE" }),
   commandes: () => request("/api/commandes/me"),
+  toutesCommandes: () => request("/api/commandes"),
   annulerCommande: (orderId) => request(`/api/commandes/${orderId}/annuler`, { method: "PATCH" }),
   passerCommande: (adresse) =>
     request("/api/commandes/me", {

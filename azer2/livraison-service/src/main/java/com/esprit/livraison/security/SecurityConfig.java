@@ -25,8 +25,10 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/actuator/health",
+                                "/welcome",
                                 "/error"
                         ).permitAll()
+                        .requestMatchers("/actuator/refresh").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/transporteurs").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated()

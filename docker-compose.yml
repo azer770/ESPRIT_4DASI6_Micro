@@ -47,7 +47,8 @@ services:
       start_period: 20s
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0
+    build: ./keycloak
+    image: ecommerce/keycloak
     command: start-dev --import-realm
     environment:
       KEYCLOAK_ADMIN: admin
@@ -132,6 +133,14 @@ services:
       catalogue-service: {condition: service_started}
     networks: [ecommerce]
 
+  config-server:
+    build: ./config-server
+    image: ecommerce/config-server
+    ports: ["8889:8889"]
+    volumes:
+      - ./config-server/config-repo:/config-repo:ro
+    networks: [ecommerce]
+
   livraison:
     build: ./azer2/livraison-service
     image: ecommerce/livraison-service
@@ -147,6 +156,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
       COMMANDE_SERVICE_URL: http://panier-commande:8082
+      CONFIG_SERVER_URL: http://config-server:8889
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m"
     ports: ["8083:8083"]
     depends_on:

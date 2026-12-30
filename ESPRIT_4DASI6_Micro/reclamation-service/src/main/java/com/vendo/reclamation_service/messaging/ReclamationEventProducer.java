@@ -68,7 +68,9 @@ public class ReclamationEventProducer {
 
     private Long parseSupportUserId(String assignedAgent) {
         if (assignedAgent == null || assignedAgent.isBlank()) return null;
-        Matcher matcher = SUPPORT_USER_ID.matcher(assignedAgent.trim());
+        String trimmed = assignedAgent.trim();
+        if ("admin".equalsIgnoreCase(trimmed)) return 99L;
+        Matcher matcher = SUPPORT_USER_ID.matcher(trimmed);
         if (!matcher.matches()) return null;
         try {
             return Long.valueOf(matcher.group(1));
